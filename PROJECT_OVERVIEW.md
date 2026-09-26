@@ -70,9 +70,9 @@ Auth + PostgreSQL + Storage             Vector DB
        ┌─────────────┼─────────────┐
        │             │             │
 [3.5 Flash Lite] [Vertex AI]   [Gemini 3.8 Flash]
- (Orchestrator,   Ranking API   (Writer Principal)
-  Critique, Judge, (Re-ranking   ↳ Fallback 3.7 & 2.5
-  Recap, Direct)   top ~10 docs) (Citações rigorosas)
+  (Orchestrator,   Ranking API   (Writer Principal)
+   Critique, Judge, (Re-ranking   ↳ Fallback 3.5 & 2.5
+   Recap, Direct)   top ~10 docs) (Citações rigorosas)
 ```
 
 ### Fluxo RAG Detalhado

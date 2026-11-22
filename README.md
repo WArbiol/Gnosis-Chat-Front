@@ -5,7 +5,7 @@
 This repository contains the frontend client code built with Flutter.
 
 > [!NOTE]  
-> The Python/FastAPI backend that handles the RAG pipeline, agentic workflows, database migrations, and integrations is hosted in a **private repository**.
+> The Python/FastAPI backend handling the agentic RAG pipeline, LangGraph workflows, and vector retrieval is available at **[Gnosis-Chat-Backend](https://github.com/WArbiol/Gnosis-Chat-Backend)**.
 
 ---
 
@@ -69,9 +69,9 @@ gnosis-chat-front/
 
 ## 🔗 Architecture Overview
 
-The frontend communicates with the private backend API and Supabase direct services:
+The frontend communicates with the backend API and Supabase direct services:
 
 ```
 Flutter Client (App/Web) ──> Supabase Auth / Database (User session)
-                      └──> FastAPI Backend (Private Repo) ──> LangGraph RAG Agent
+                      └──> FastAPI Backend (Gnosis-Chat-Backend) ──> LangGraph RAG Agent
 ```

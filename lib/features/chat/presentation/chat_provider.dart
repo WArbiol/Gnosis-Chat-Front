@@ -9,24 +9,20 @@ class ActiveFilters {
   const ActiveFilters({
     this.books = const [],
     this.authors = const [],
-    this.chamberLevels = const [1, 2],
   });
 
   final List<String> books;
   final List<String> authors;
-  final List<int> chamberLevels;
 
-  bool get isEmpty => books.isEmpty && authors.isEmpty && chamberLevels.length == 2;
+  bool get isEmpty => books.isEmpty && authors.isEmpty;
 
   ActiveFilters copyWith({
     List<String>? books,
     List<String>? authors,
-    List<int>? chamberLevels,
   }) {
     return ActiveFilters(
       books: books ?? this.books,
       authors: authors ?? this.authors,
-      chamberLevels: chamberLevels ?? this.chamberLevels,
     );
   }
 
@@ -34,7 +30,8 @@ class ActiveFilters {
     return {
       if (books.isNotEmpty) 'books': books,
       if (authors.isNotEmpty) 'authors': authors,
-      'chamber_levels': chamberLevels,
+      // Defense in depth: always scope queries to public catalog only
+      'chamber_levels': const [1],
     };
   }
 }

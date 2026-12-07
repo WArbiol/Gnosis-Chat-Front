@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
-import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 
 enum FilterTab { books, authors }
@@ -18,7 +17,6 @@ class GlassFilterSheet extends ConsumerStatefulWidget {
 class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
   late List<String> _selectedBooks;
   late List<String> _selectedAuthors;
-  late List<int> _selectedChambers;
   final _searchController = TextEditingController();
   String _searchQuery = '';
   FilterTab _currentTab = FilterTab.books;
@@ -29,7 +27,6 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
     final activeFilters = ref.read(activeFiltersProvider);
     _selectedBooks = List.from(activeFilters.books);
     _selectedAuthors = List.from(activeFilters.authors);
-    _selectedChambers = List.from(activeFilters.chamberLevels);
 
     _searchController.addListener(() {
       setState(() {
@@ -48,7 +45,6 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
     ref.read(activeFiltersProvider.notifier).state = ActiveFilters(
       books: _selectedBooks,
       authors: _selectedAuthors,
-      chamberLevels: _selectedChambers,
     );
     Navigator.pop(context);
     HapticFeedback.mediumImpact();
@@ -58,52 +54,10 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
     setState(() {
       _selectedBooks.clear();
       _selectedAuthors.clear();
-      _selectedChambers = [1, 2];
       _searchController.clear();
       _searchQuery = '';
       _currentTab = FilterTab.books;
     });
-  }
-
-  Widget _buildChamberButton(int level, String label, bool isSelected) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          if (isSelected) {
-            if (_selectedChambers.length > 1) {
-              _selectedChambers.remove(level);
-            }
-          } else {
-            _selectedChambers.add(level);
-          }
-        });
-        HapticFeedback.lightImpact();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.accent.withValues(alpha: 0.1)
-              : Colors.white.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.accent
-                : Colors.white.withValues(alpha: 0.08),
-            width: 1.5,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? AppColors.accentLight : AppColors.onSurfaceVariant,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildTabButton(String label, bool isSelected, {required int count}) {
@@ -244,12 +198,6 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final catalogAsync = ref.watch(pdfCatalogProvider);
-    final authState = ref.watch(authProvider);
-    final user = authState.maybeWhen(
-      authenticated: (u) => u,
-      orElse: () => null,
-    );
-    final hasSecondChamberAccess = user != null && user.chamberLevel >= 2;
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
@@ -369,35 +317,27 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                     children: [
                       catalogAsync.when(
                         data: (catalog) {
-                          // Extract unique books with chamber information
-                          final allBooks = catalog.map((e) {
+                          // Extract unique books from public catalog only (defensive filter if legacy backend returns chamber)
+                          final allBooks = catalog
+                              .where((e) => (e['chamber'] as int? ?? 1) == 1)
+                              .map((e) {
                             return {
                               'title': e['book_name'] as String,
                               'author': e['author'] as String,
-                              'chamber': e['chamber'] as int? ?? 1,
                             };
                           }).toList();
 
-                          final uniqueBooks = <String, Map<String, dynamic>>{};
+                          final uniqueBooks = <String, Map<String, String>>{};
                           for (final b in allBooks) {
-                            uniqueBooks[b['title'] as String] = b;
+                            uniqueBooks[b['title']!] = b;
                           }
                           final booksList = uniqueBooks.values.toList();
 
-                          // 1. Filter books by selected chambers (if user has 2nd chamber access)
-                          var chamberFilteredBooks = booksList;
-                          if (hasSecondChamberAccess) {
-                            chamberFilteredBooks = booksList.where((b) {
-                              final ch = b['chamber'] as int;
-                              return _selectedChambers.contains(ch);
-                            }).toList();
-                          }
-
-                          // 2. Filter books by selected authors (cross-filtering)
-                          var authorFilteredBooks = chamberFilteredBooks;
+                          // Filter books by selected authors (cross-filtering)
+                          var authorFilteredBooks = booksList;
                           if (_selectedAuthors.isNotEmpty) {
-                            authorFilteredBooks = chamberFilteredBooks.where((b) {
-                              final auth = b['author'] as String;
+                            authorFilteredBooks = booksList.where((b) {
+                              final auth = b['author']!;
                               return _selectedAuthors.contains(auth);
                             }).toList();
                           }
@@ -409,9 +349,9 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                                    b['author']!.toLowerCase().contains(query);
                           }).toList();
 
-                          // Extract unique authors that have books in the selected chambers
-                          final authorsList = chamberFilteredBooks
-                              .map((e) => e['author'] as String)
+                          // Extract unique authors from available books
+                          final authorsList = booksList
+                              .map((e) => e['author']!)
                               .toSet()
                               .toList();
 
@@ -529,31 +469,6 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Chamber filter row (only if user has access to 2nd chamber)
-              if (hasSecondChamberAccess) ...[
-                const Text(
-                  'Câmara',
-                  style: TextStyle(
-                    color: AppColors.accent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildChamberButton(1, '1ª Câmara', _selectedChambers.contains(1)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildChamberButton(2, '2ª Câmara', _selectedChambers.contains(2)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
 
               // Apply button
               SizedBox(

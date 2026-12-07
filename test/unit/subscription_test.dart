@@ -9,7 +9,6 @@ void main() {
       expect(plan.displayName, equals('Gratuito'));
       expect(plan.priceMonthly, equals(0.0));
       expect(plan.questionLimit, equals(3));
-      expect(plan.chamberLevel, equals(1));
     });
 
     test('basic plan should have correct default values and price', () {
@@ -18,7 +17,6 @@ void main() {
       expect(plan.displayName, equals('Básico'));
       expect(plan.priceMonthly, equals(9.90));
       expect(plan.questionLimit, equals(100));
-      expect(plan.chamberLevel, equals(1));
     });
 
     test('premium plan should have correct default values and price', () {
@@ -27,7 +25,6 @@ void main() {
       expect(plan.displayName, equals('Premium'));
       expect(plan.priceMonthly, equals(29.90));
       expect(plan.questionLimit, equals(1000));
-      expect(plan.chamberLevel, equals(1));
     });
 
     test('plan serialization and deserialization', () {

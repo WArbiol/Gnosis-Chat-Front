@@ -26,8 +26,6 @@ mixin _$UserEntity {
   @JsonKey(name: 'avatar_url')
   String? get avatarUrl => throw _privateConstructorUsedError;
   String get plan => throw _privateConstructorUsedError;
-  @JsonKey(name: 'chamber_level')
-  int get chamberLevel => throw _privateConstructorUsedError;
   @JsonKey(name: 'question_count')
   int get questionCount => throw _privateConstructorUsedError;
   @JsonKey(name: 'subscription_status')
@@ -59,7 +57,6 @@ abstract class $UserEntityCopyWith<$Res> {
     String email,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     String plan,
-    @JsonKey(name: 'chamber_level') int chamberLevel,
     @JsonKey(name: 'question_count') int questionCount,
     @JsonKey(name: 'subscription_status') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,
@@ -86,7 +83,6 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
     Object? email = null,
     Object? avatarUrl = freezed,
     Object? plan = null,
-    Object? chamberLevel = null,
     Object? questionCount = null,
     Object? subscriptionStatus = null,
     Object? subscriptionProvider = freezed,
@@ -110,10 +106,6 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
                 ? _value.plan
                 : plan // ignore: cast_nullable_to_non_nullable
                       as String,
-            chamberLevel: null == chamberLevel
-                ? _value.chamberLevel
-                : chamberLevel // ignore: cast_nullable_to_non_nullable
-                      as int,
             questionCount: null == questionCount
                 ? _value.questionCount
                 : questionCount // ignore: cast_nullable_to_non_nullable
@@ -150,7 +142,6 @@ abstract class _$$UserEntityImplCopyWith<$Res>
     String email,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     String plan,
-    @JsonKey(name: 'chamber_level') int chamberLevel,
     @JsonKey(name: 'question_count') int questionCount,
     @JsonKey(name: 'subscription_status') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,
@@ -176,7 +167,6 @@ class __$$UserEntityImplCopyWithImpl<$Res>
     Object? email = null,
     Object? avatarUrl = freezed,
     Object? plan = null,
-    Object? chamberLevel = null,
     Object? questionCount = null,
     Object? subscriptionStatus = null,
     Object? subscriptionProvider = freezed,
@@ -200,10 +190,6 @@ class __$$UserEntityImplCopyWithImpl<$Res>
             ? _value.plan
             : plan // ignore: cast_nullable_to_non_nullable
                   as String,
-        chamberLevel: null == chamberLevel
-            ? _value.chamberLevel
-            : chamberLevel // ignore: cast_nullable_to_non_nullable
-                  as int,
         questionCount: null == questionCount
             ? _value.questionCount
             : questionCount // ignore: cast_nullable_to_non_nullable
@@ -233,7 +219,6 @@ class _$UserEntityImpl implements _UserEntity {
     required this.email,
     @JsonKey(name: 'avatar_url') this.avatarUrl,
     this.plan = 'free',
-    @JsonKey(name: 'chamber_level') this.chamberLevel = 1,
     @JsonKey(name: 'question_count') this.questionCount = 0,
     @JsonKey(name: 'subscription_status') this.subscriptionStatus = 'free',
     @JsonKey(name: 'subscription_provider') this.subscriptionProvider,
@@ -254,9 +239,6 @@ class _$UserEntityImpl implements _UserEntity {
   @JsonKey()
   final String plan;
   @override
-  @JsonKey(name: 'chamber_level')
-  final int chamberLevel;
-  @override
   @JsonKey(name: 'question_count')
   final int questionCount;
   @override
@@ -271,7 +253,7 @@ class _$UserEntityImpl implements _UserEntity {
 
   @override
   String toString() {
-    return 'UserEntity(id: $id, email: $email, avatarUrl: $avatarUrl, plan: $plan, chamberLevel: $chamberLevel, questionCount: $questionCount, subscriptionStatus: $subscriptionStatus, subscriptionProvider: $subscriptionProvider, currentPeriodEnd: $currentPeriodEnd)';
+    return 'UserEntity(id: $id, email: $email, avatarUrl: $avatarUrl, plan: $plan, questionCount: $questionCount, subscriptionStatus: $subscriptionStatus, subscriptionProvider: $subscriptionProvider, currentPeriodEnd: $currentPeriodEnd)';
   }
 
   @override
@@ -284,8 +266,6 @@ class _$UserEntityImpl implements _UserEntity {
             (identical(other.avatarUrl, avatarUrl) ||
                 other.avatarUrl == avatarUrl) &&
             (identical(other.plan, plan) || other.plan == plan) &&
-            (identical(other.chamberLevel, chamberLevel) ||
-                other.chamberLevel == chamberLevel) &&
             (identical(other.questionCount, questionCount) ||
                 other.questionCount == questionCount) &&
             (identical(other.subscriptionStatus, subscriptionStatus) ||
@@ -304,7 +284,6 @@ class _$UserEntityImpl implements _UserEntity {
     email,
     avatarUrl,
     plan,
-    chamberLevel,
     questionCount,
     subscriptionStatus,
     subscriptionProvider,
@@ -331,7 +310,6 @@ abstract class _UserEntity implements UserEntity {
     required final String email,
     @JsonKey(name: 'avatar_url') final String? avatarUrl,
     final String plan,
-    @JsonKey(name: 'chamber_level') final int chamberLevel,
     @JsonKey(name: 'question_count') final int questionCount,
     @JsonKey(name: 'subscription_status') final String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') final String? subscriptionProvider,
@@ -350,9 +328,6 @@ abstract class _UserEntity implements UserEntity {
   String? get avatarUrl;
   @override
   String get plan;
-  @override
-  @JsonKey(name: 'chamber_level')
-  int get chamberLevel;
   @override
   @JsonKey(name: 'question_count')
   int get questionCount;

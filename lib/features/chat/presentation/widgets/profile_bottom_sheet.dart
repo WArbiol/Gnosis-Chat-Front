@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
-import 'package:gnosis_chat/features/chat/presentation/widgets/second_chamber_dialog.dart';
-import 'package:gnosis_chat/features/chat/presentation/widgets/second_chamber_success_dialog.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/delete_account_dialog.dart';
 import 'package:gnosis_chat/shared/providers/user_provider.dart';
 import 'package:gnosis_chat/shared/widgets/user_avatar.dart';
@@ -110,11 +108,6 @@ class ProfileBottomSheet extends ConsumerWidget {
                 },
               ),
 
-              const SizedBox(height: 6),
-
-              // Chamber badge
-              _ChamberBadge(chamberLevel: user?.chamberLevel ?? 1),
-
               const SizedBox(height: 28),
 
               // Manage Plan / Subscription button
@@ -130,28 +123,6 @@ class ProfileBottomSheet extends ConsumerWidget {
               ),
 
               const SizedBox(height: 8),
-
-              // Chamber access toggle
-              if ((user?.chamberLevel ?? 1) < 2) ...[
-                _ActionTile(
-                  icon: Icons.lock_outline_rounded,
-                  label: 'Acessar conteúdos da 2ª Câmara',
-                  onTap: () async {
-                    final unlocked = await SecondChamberDialog.show(context);
-                    if (unlocked == true && context.mounted) {
-                      await SecondChamberSuccessDialog.show(context);
-                    }
-                  },
-                ),
-                const SizedBox(height: 8),
-              ] else ...[
-                _ActionTile(
-                  icon: Icons.lock_open_rounded,
-                  label: 'Restringir acesso à 1ª Câmara',
-                  onTap: () => _confirmRevert(context, ref),
-                ),
-                const SizedBox(height: 8),
-              ],
 
               // Logout button
               _ActionTile(
@@ -345,176 +316,6 @@ class ProfileBottomSheet extends ConsumerWidget {
     );
   }
 
-  void _confirmRevert(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-          child: TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOutBack,
-            tween: Tween<double>(begin: 0.9, end: 1.0),
-            builder: (context, scale, child) => Transform.scale(
-              scale: scale,
-              child: child,
-            ),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 420),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.surface.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: AppColors.onSurface.withValues(alpha: 0.12),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Glowing Icon Header
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.flame.withValues(alpha: 0.15),
-                      border: Border.all(
-                        color: AppColors.flame.withValues(alpha: 0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.lock_outline_rounded,
-                      color: AppColors.flame,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Subtitle Tracker
-                  Text(
-                    'ACESSO À 2ª CÂMARA',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Title
-                  const Text(
-                    'Restringir acesso?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Description
-                  const Text(
-                    'Você deixará de visualizar os conteúdos exclusivos da 2ª Câmara. Poderá solicitar acesso novamente a qualquer momento.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Buttons
-                  Row(
-                    children: [
-                      // Cancel Button
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(ctx).pop(),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            side: BorderSide(
-                              color: AppColors.onSurface.withValues(alpha: 0.15),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'Cancelar',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-
-                      // Revert Button
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(ctx).pop();
-                            ref.read(authProvider.notifier).revertToFirstChamber();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Acesso restrito à 1ª Câmara.'),
-                                  duration: Duration(seconds: 2),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.flame.withValues(alpha: 0.15),
-                            foregroundColor: AppColors.flame,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            side: BorderSide(
-                              color: AppColors.flame.withValues(alpha: 0.4),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'Restringir',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.flame,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   static String _planLabel(String? plan) {
     return switch (plan) {
       'basic' => '✨ Plano Básico',
@@ -529,45 +330,6 @@ class ProfileBottomSheet extends ConsumerWidget {
       'premium' => AppColors.accent,
       _ => AppColors.onSurfaceVariant,
     };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Chamber level badge
-// ---------------------------------------------------------------------------
-class _ChamberBadge extends StatelessWidget {
-  const _ChamberBadge({required this.chamberLevel});
-
-  final int chamberLevel;
-
-  bool get _isSecond => chamberLevel >= 2;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: _isSecond
-            ? AppColors.accent.withValues(alpha: 0.12)
-            : AppColors.surfaceVariant.withValues(alpha: 0.5),
-        border: Border.all(
-          color: _isSecond
-              ? AppColors.accent.withValues(alpha: 0.3)
-              : AppColors.onSurfaceVariant.withValues(alpha: 0.15),
-          width: 1,
-        ),
-      ),
-      child: Text(
-        _isSecond ? '⚜️ 2ª Câmara' : '⚜️ 1ª Câmara',
-        style: TextStyle(
-          color: _isSecond ? AppColors.accent : AppColors.onSurfaceVariant,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
   }
 }
 

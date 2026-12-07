@@ -25,7 +25,6 @@ mixin _$PlanEntity {
   String get displayName => throw _privateConstructorUsedError;
   double get priceMonthly => throw _privateConstructorUsedError;
   int get questionLimit => throw _privateConstructorUsedError;
-  int get chamberLevel => throw _privateConstructorUsedError;
 
   /// Serializes this PlanEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,7 +48,6 @@ abstract class $PlanEntityCopyWith<$Res> {
     String displayName,
     double priceMonthly,
     int questionLimit,
-    int chamberLevel,
   });
 }
 
@@ -72,7 +70,6 @@ class _$PlanEntityCopyWithImpl<$Res, $Val extends PlanEntity>
     Object? displayName = null,
     Object? priceMonthly = null,
     Object? questionLimit = null,
-    Object? chamberLevel = null,
   }) {
     return _then(
       _value.copyWith(
@@ -91,10 +88,6 @@ class _$PlanEntityCopyWithImpl<$Res, $Val extends PlanEntity>
             questionLimit: null == questionLimit
                 ? _value.questionLimit
                 : questionLimit // ignore: cast_nullable_to_non_nullable
-                      as int,
-            chamberLevel: null == chamberLevel
-                ? _value.chamberLevel
-                : chamberLevel // ignore: cast_nullable_to_non_nullable
                       as int,
           )
           as $Val,
@@ -116,7 +109,6 @@ abstract class _$$PlanEntityImplCopyWith<$Res>
     String displayName,
     double priceMonthly,
     int questionLimit,
-    int chamberLevel,
   });
 }
 
@@ -138,7 +130,6 @@ class __$$PlanEntityImplCopyWithImpl<$Res>
     Object? displayName = null,
     Object? priceMonthly = null,
     Object? questionLimit = null,
-    Object? chamberLevel = null,
   }) {
     return _then(
       _$PlanEntityImpl(
@@ -158,10 +149,6 @@ class __$$PlanEntityImplCopyWithImpl<$Res>
             ? _value.questionLimit
             : questionLimit // ignore: cast_nullable_to_non_nullable
                   as int,
-        chamberLevel: null == chamberLevel
-            ? _value.chamberLevel
-            : chamberLevel // ignore: cast_nullable_to_non_nullable
-                  as int,
       ),
     );
   }
@@ -175,7 +162,6 @@ class _$PlanEntityImpl implements _PlanEntity {
     required this.displayName,
     required this.priceMonthly,
     required this.questionLimit,
-    required this.chamberLevel,
   });
 
   factory _$PlanEntityImpl.fromJson(Map<String, dynamic> json) =>
@@ -189,12 +175,10 @@ class _$PlanEntityImpl implements _PlanEntity {
   final double priceMonthly;
   @override
   final int questionLimit;
-  @override
-  final int chamberLevel;
 
   @override
   String toString() {
-    return 'PlanEntity(type: $type, displayName: $displayName, priceMonthly: $priceMonthly, questionLimit: $questionLimit, chamberLevel: $chamberLevel)';
+    return 'PlanEntity(type: $type, displayName: $displayName, priceMonthly: $priceMonthly, questionLimit: $questionLimit)';
   }
 
   @override
@@ -208,21 +192,13 @@ class _$PlanEntityImpl implements _PlanEntity {
             (identical(other.priceMonthly, priceMonthly) ||
                 other.priceMonthly == priceMonthly) &&
             (identical(other.questionLimit, questionLimit) ||
-                other.questionLimit == questionLimit) &&
-            (identical(other.chamberLevel, chamberLevel) ||
-                other.chamberLevel == chamberLevel));
+                other.questionLimit == questionLimit));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    type,
-    displayName,
-    priceMonthly,
-    questionLimit,
-    chamberLevel,
-  );
+  int get hashCode =>
+      Object.hash(runtimeType, type, displayName, priceMonthly, questionLimit);
 
   /// Create a copy of PlanEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -244,7 +220,6 @@ abstract class _PlanEntity implements PlanEntity {
     required final String displayName,
     required final double priceMonthly,
     required final int questionLimit,
-    required final int chamberLevel,
   }) = _$PlanEntityImpl;
 
   factory _PlanEntity.fromJson(Map<String, dynamic> json) =
@@ -258,8 +233,6 @@ abstract class _PlanEntity implements PlanEntity {
   double get priceMonthly;
   @override
   int get questionLimit;
-  @override
-  int get chamberLevel;
 
   /// Create a copy of PlanEntity
   /// with the given fields replaced by the non-null parameter values.

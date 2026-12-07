@@ -120,9 +120,8 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
     }
     if (invocation.memberName == #getPdfCatalog) {
       return Future.value([
-        {'book_name': 'O Matrimônio Perfeito', 'author': 'V.M. Samael Aun Weor', 'chamber': 1},
-        {'book_name': 'A Grande Rebelião', 'author': 'V.M. Samael Aun Weor', 'chamber': 1},
-        {'book_name': 'Ciência Gnostic', 'author': 'V.M. Lakhsmi Daimon', 'chamber': 2},
+        {'book_name': 'O Matrimônio Perfeito', 'author': 'V.M. Samael Aun Weor'},
+        {'book_name': 'A Grande Rebelião', 'author': 'V.M. Samael Aun Weor'},
       ]);
     }
     return super.noSuchMethod(invocation);
@@ -131,40 +130,39 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
 
 void main() {
   group('ActiveFilters Tests', () {
-    test('Default values should be empty and include chambers [1, 2]', () {
+    test('Default values should be empty and toJson locks queries to public catalog', () {
       const filters = ActiveFilters();
       expect(filters.books, isEmpty);
       expect(filters.authors, isEmpty);
-      expect(filters.chamberLevels, equals([1, 2]));
       expect(filters.isEmpty, isTrue);
+      expect(filters.toJson()['chamber_levels'], equals([1]));
     });
 
-    test('isEmpty returns false if books, authors or chamber levels are modified', () {
+    test('isEmpty returns false if books or authors are modified', () {
       final filtersWithBook = const ActiveFilters().copyWith(books: ['Livro A']);
       expect(filtersWithBook.isEmpty, isFalse);
 
-      final filtersWithChamber = const ActiveFilters().copyWith(chamberLevels: [1]);
-      expect(filtersWithChamber.isEmpty, isFalse);
+      final filtersWithAuthor = const ActiveFilters().copyWith(authors: ['Autor B']);
+      expect(filtersWithAuthor.isEmpty, isFalse);
     });
 
-    test('toJson serializes only non-empty parameters', () {
+    test('toJson serializes only non-empty parameters and locks chamber_levels to [1]', () {
       const filters = ActiveFilters(
         books: ['Livro A'],
         authors: ['Autor B'],
-        chamberLevels: [2],
       );
       final json = filters.toJson();
       expect(json['books'], equals(['Livro A']));
       expect(json['authors'], equals(['Autor B']));
-      expect(json['chamber_levels'], equals([2]));
+      expect(json['chamber_levels'], equals([1]));
     });
 
     test('toJson excludes empty books/authors fields', () {
-      const filters = ActiveFilters(books: [], authors: [], chamberLevels: [1, 2]);
+      const filters = ActiveFilters(books: [], authors: []);
       final json = filters.toJson();
       expect(json.containsKey('books'), isFalse);
       expect(json.containsKey('authors'), isFalse);
-      expect(json['chamber_levels'], equals([1, 2]));
+      expect(json['chamber_levels'], equals([1]));
     });
   });
 
@@ -227,7 +225,6 @@ void main() {
       container.read(activeFiltersProvider.notifier).state = const ActiveFilters(
         books: ['O Matrimônio Perfeito'],
         authors: ['V.M. Samael Aun Weor'],
-        chamberLevels: [1],
       );
 
       // Setup initial conversation

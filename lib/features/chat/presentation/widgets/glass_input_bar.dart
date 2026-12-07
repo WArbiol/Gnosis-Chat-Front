@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
-import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/glass_filter_sheet.dart';
 import 'package:gnosis_chat/shared/widgets/gnosis_liquid_glass.dart';
@@ -266,25 +265,6 @@ class _GlassInputBarState extends ConsumerState<GlassInputBar> {
               .state = activeFilters.copyWith(
             authors: activeFilters.authors.where((a) => a != author).toList(),
           );
-        }),
-      );
-    }
-
-    final authState = ref.watch(authProvider);
-    final user = authState.maybeWhen(
-      authenticated: (u) => u,
-      orElse: () => null,
-    );
-    final hasSecondChamberAccess = user != null && user.chamberLevel >= 2;
-
-    if (hasSecondChamberAccess && activeFilters.chamberLevels.length == 1) {
-      final label = activeFilters.chamberLevels.first == 1
-          ? '1ª Câmara'
-          : '2ª Câmara';
-      chips.add(
-        _buildFilterChip(label, () {
-          ref.read(activeFiltersProvider.notifier).state = activeFilters
-              .copyWith(chamberLevels: const [1, 2]);
         }),
       );
     }

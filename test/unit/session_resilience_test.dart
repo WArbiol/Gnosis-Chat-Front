@@ -30,13 +30,12 @@ void main() {
       expect(userCache.loadUser(), isNull);
     });
 
-    test('saves and loads UserEntity with Premium plan and chamber level accurately', () async {
+    test('saves and loads UserEntity with Premium plan accurately', () async {
       const user = UserEntity(
         id: 'usr-123',
         email: 'walter@gnosis.ai',
         avatarUrl: 'https://example.com/avatar.png',
         plan: 'premium',
-        chamberLevel: 2,
         questionCount: 42,
         subscriptionStatus: 'active',
       );
@@ -50,7 +49,6 @@ void main() {
       expect(loaded!.id, 'usr-123');
       expect(loaded.email, 'walter@gnosis.ai');
       expect(loaded.plan, 'premium');
-      expect(loaded.chamberLevel, 2);
       expect(loaded.questionCount, 42);
       expect(loaded.subscriptionStatus, 'active');
     });

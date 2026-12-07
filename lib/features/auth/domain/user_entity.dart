@@ -10,7 +10,6 @@ class UserEntity with _$UserEntity {
     required String email,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     @Default('free') String plan,
-    @JsonKey(name: 'chamber_level') @Default(1) int chamberLevel,
     @JsonKey(name: 'question_count') @Default(0) int questionCount,
     @JsonKey(name: 'subscription_status') @Default('free') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,

@@ -137,36 +137,6 @@ class AuthRemoteSource implements AuthRepository {
   }
 
   @override
-  Future<UserEntity> updateProfile({int? chamberLevel}) async {
-    final response = await _dio.patch(
-      'auth/me',
-      data: {
-        'chamber_level': chamberLevel,
-      }..removeWhere((k, v) => v == null),
-    );
-    final updatedUser = UserEntity.fromJson(response.data);
-    await _userCache.saveUser(updatedUser);
-    return updatedUser;
-  }
-
-  @override
-  Future<Map<String, dynamic>> verifySecondChamber(String passcode) async {
-    final response = await _dio.post(
-      'auth/second-chamber/verify',
-      data: {
-        'passcode': passcode,
-      },
-    );
-    // Returns {"valid": true, "reason": "...", "user": ...}
-    final result = Map<String, dynamic>.from(response.data);
-    if (result['valid'] == true && result['user'] != null) {
-      final updatedUser = UserEntity.fromJson(result['user'] as Map<String, dynamic>);
-      await _userCache.saveUser(updatedUser);
-    }
-    return result;
-  }
-
-  @override
   Future<void> deleteAccount() async {
     debugPrint('AUTH_REMOTE: POST auth/delete-account...');
     await _dio.post('auth/delete-account');

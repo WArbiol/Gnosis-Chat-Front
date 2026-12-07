@@ -12,7 +12,6 @@ void main() {
       expect(user.id, equals('usr-123'));
       expect(user.email, equals('gnostico@gnosischat.com'));
       expect(user.plan, equals('free'));
-      expect(user.chamberLevel, equals(1));
       expect(user.questionCount, equals(0));
       expect(user.subscriptionStatus, equals('free'));
       expect(user.subscriptionProvider, isNull);

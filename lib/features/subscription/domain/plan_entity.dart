@@ -12,7 +12,6 @@ class PlanEntity with _$PlanEntity {
     required String displayName,
     required double priceMonthly,
     required int questionLimit,
-    required int chamberLevel,
   }) = _PlanEntity;
 
   factory PlanEntity.fromJson(Map<String, dynamic> json) =>
@@ -26,21 +25,18 @@ extension PlanDefaults on PlanType {
       displayName: 'Gratuito',
       priceMonthly: 0,
       questionLimit: 3,
-      chamberLevel: 1,
     ),
     PlanType.basic => const PlanEntity(
       type: PlanType.basic,
       displayName: 'Básico',
       priceMonthly: 9.90,
       questionLimit: 100,
-      chamberLevel: 1,
     ),
     PlanType.premium => const PlanEntity(
       type: PlanType.premium,
       displayName: 'Premium',
       priceMonthly: 29.90,
       questionLimit: 1000,
-      chamberLevel: 1,
     ),
   };
 }

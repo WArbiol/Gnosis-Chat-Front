@@ -44,15 +44,36 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Environment variables
+# Environment variables & Secrets (NEVER commit real keys)
 .env
-.env.local
-.env.*.local
+.env.*
 *.env
-
+!.env.example
+!.env.sample
+!.env.template
+env_prod.yaml
+env*.yaml
+env*.yml
+secrets.yaml
+secrets.yml
+secrets.json
+*service_account*.json
+*service-account*.json
+*credentials*.json
+client_secret*.json
+*backup_code*
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+key.properties
+AuthKey_*.p8
 
 # wrangler files
 .wrangler
 .dev.vars*
 !.dev.vars.example
-!.env.example

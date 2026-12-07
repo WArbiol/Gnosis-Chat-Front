@@ -138,26 +138,28 @@ flutter pub get
 
 ### 2. Configure Environment Variables
 
-Create a `.env` file in the root of the project:
+Copy `.env.example` to `.env` in the root of `gnosis-chat-front/`:
 
 ```properties
-# Supabase Configuration
+# Supabase (public publishable credentials)
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...
 
-# Backend API Endpoint
-BACKEND_URL=http://localhost:8000
+# Google Sign-In (public OAuth client IDs)
+GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+# GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
 
-# RevenueCat API Keys (Mobile Subscriptions)
-REVENUECAT_APPLE_API_KEY=appl_...
-REVENUECAT_GOOGLE_API_KEY=goog_...
+# RevenueCat (public SDK keys for Mobile Subscriptions)
+REVENUECAT_APPLE_KEY=appl_...
+REVENUECAT_GOOGLE_KEY=goog_...
 
-# Stripe Configuration (Web Subscriptions)
-STRIPE_PUBLISHABLE_KEY=pk_test_...
+# Stripe (public Price IDs for Web Subscriptions)
+STRIPE_PRICE_BASIC=price_...
+STRIPE_PRICE_PREMIUM=price_...
 ```
 
 > [!CAUTION]
-> Never commit real secrets or `.env` files to Git version control.
+> `.env` is bundled in Flutter assets (`pubspec.yaml`). **ONLY public/client-safe keys** may be placed here — NEVER commit `.env` or add backend secrets (`GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, etc.). Override the backend URL at build time with `--dart-define=API_URL=https://...`.
 
 ### 3. Generate Freezed / Riverpod Code
 
@@ -185,11 +187,14 @@ flutter run -d android
 | Variable | Description |
 |---|---|
 | `SUPABASE_URL` | Supabase instance URL (HTTPS) |
-| `SUPABASE_ANON_KEY` | Public anonymous key for client-side queries protected by RLS |
-| `BACKEND_URL` | Base URL of the FastAPI Agentic RAG backend (e.g., `https://api.gnosischat.com`) |
-| `REVENUECAT_APPLE_API_KEY` | Apple App Store public SDK key for in-app purchases |
-| `REVENUECAT_GOOGLE_API_KEY` | Google Play Store public SDK key for in-app purchases |
-| `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key for Web Stripe Elements checkout |
+| `SUPABASE_ANON_KEY` | Public publishable key for client-side queries protected by RLS |
+| `GOOGLE_WEB_CLIENT_ID` | Public Google OAuth Web Client ID for Sign-In |
+| `GOOGLE_IOS_CLIENT_ID` | Public Google OAuth iOS Client ID (optional, for native iOS Sign-In) |
+| `REVENUECAT_APPLE_KEY` | Apple App Store public SDK key for in-app purchases |
+| `REVENUECAT_GOOGLE_KEY` | Google Play Store public SDK key for in-app purchases |
+| `STRIPE_PRICE_BASIC` | Public Stripe Price ID for Basic web plan |
+| `STRIPE_PRICE_PREMIUM` | Public Stripe Price ID for Premium web plan |
+| `API_URL` (`--dart-define`) | Optional compile-time override for the FastAPI backend base URL |
 
 ---
 

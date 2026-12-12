@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:dio/dio.dart';
 
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/subscription/domain/plan_entity.dart';
 import 'package:gnosis_chat/services/api/api_client.dart';
 import 'package:gnosis_chat/services/iap/revenue_cat_service.dart';
@@ -64,7 +65,7 @@ class SubscriptionNotifier extends StateNotifier<AsyncValue<PlanType>> {
 
       final checkoutUrl = response.data['checkout_url'] as String?;
       if (checkoutUrl == null || checkoutUrl.isEmpty) {
-        throw Exception('Checkout URL vazia retornada pelo servidor.');
+        throw Exception(lookupCurrentLocalizations().checkoutEmptyUrlError);
       }
 
       final uri = Uri.parse(checkoutUrl);
@@ -75,7 +76,7 @@ class SubscriptionNotifier extends StateNotifier<AsyncValue<PlanType>> {
           webOnlyWindowName: '_self',
         );
       } else {
-        throw Exception('Não foi possível abrir o link de pagamento.');
+        throw Exception(lookupCurrentLocalizations().checkoutLaunchError);
       }
 
       state = AsyncValue.data(plan);
@@ -99,7 +100,7 @@ class SubscriptionNotifier extends StateNotifier<AsyncValue<PlanType>> {
 
       final portalUrl = response.data['portal_url'] as String?;
       if (portalUrl == null || portalUrl.isEmpty) {
-        throw Exception('Portal URL vazia retornada pelo servidor.');
+        throw Exception(lookupCurrentLocalizations().portalEmptyUrlError);
       }
 
       final uri = Uri.parse(portalUrl);
@@ -110,7 +111,7 @@ class SubscriptionNotifier extends StateNotifier<AsyncValue<PlanType>> {
           webOnlyWindowName: kIsWeb ? '_self' : null,
         );
       } else {
-        throw Exception('Não foi possível abrir o portal de gerenciamento.');
+        throw Exception(lookupCurrentLocalizations().portalLaunchError);
       }
     } on DioException catch (e) {
       final errorMsg =

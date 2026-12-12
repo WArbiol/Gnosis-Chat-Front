@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 
 class TypingIndicator extends ConsumerStatefulWidget {
@@ -50,7 +51,10 @@ class _TypingIndicatorState extends ConsumerState<TypingIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final statusMsg = ref.watch(agentStatusProvider);
+    final agentCode = ref.watch(agentStatusProvider);
+    final statusMsg = agentCode != null && agentCode.isNotEmpty
+        ? context.l10n.agentStatusLabel(agentCode)
+        : null;
 
     return Align(
       alignment: Alignment.centerLeft,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/data/conversation_cache.dart';
 import 'package:gnosis_chat/features/chat/data/conversation_remote_source.dart';
 import 'package:gnosis_chat/features/chat/domain/conversation_entity.dart';
@@ -77,6 +78,18 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
   final ConversationRemoteSource _repo;
   final ConversationCache _cache;
 
+  static const _defaultTitles = {
+    'Nova conversa',
+    'Nueva conversación',
+    'New conversation',
+    'Conversa',
+    'Conversación',
+    'Conversation',
+  };
+
+  static bool _isDefaultTitle(String title) =>
+      title.isEmpty || _defaultTitles.contains(title);
+
   List<ConversationEntity> _sortConversations(List<ConversationEntity> list) {
     final sorted = List<ConversationEntity>.from(list);
     sorted.sort((a, b) {
@@ -108,7 +121,7 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
                 .firstOrNull ??
             cachedList.where((c) => c.id == remoteConv.id).firstOrNull;
         if (existing != null && existing.messages.isNotEmpty) {
-          final effectiveTitle = (remoteConv.title.isNotEmpty && remoteConv.title != 'Nova conversa')
+          final effectiveTitle = !_isDefaultTitle(remoteConv.title)
               ? remoteConv.title
               : existing.title;
           return remoteConv.copyWith(
@@ -166,7 +179,7 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
           syncMessagesForId(
             id,
             fullConv.messages,
-            explicitTitle: fullConv.title.isNotEmpty && fullConv.title != 'Nova conversa'
+            explicitTitle: !_isDefaultTitle(fullConv.title)
                 ? fullConv.title
                 : null,
           );
@@ -191,7 +204,8 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
     _stopPolling();
     debugPrint('CONV: Starting createConversation...');
     try {
-      final conv = await _repo.createConversation('Nova conversa');
+      final defaultTitle = lookupCurrentLocalizations().newConversation;
+      final conv = await _repo.createConversation(defaultTitle);
       debugPrint('CONV: Created ID: ${conv.id}');
       state = state.copyWith(
         conversations: [conv, ...state.conversations],
@@ -246,7 +260,7 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
       syncMessagesForId(
         id,
         fullConv.messages,
-        explicitTitle: fullConv.title.isNotEmpty && fullConv.title != 'Nova conversa'
+        explicitTitle: !_isDefaultTitle(fullConv.title)
             ? fullConv.title
             : null,
       );
@@ -305,15 +319,15 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
 
         // Preserve existing title if it has been customized/AI-generated
         String title = explicitTitle ?? c.title;
-        if (explicitTitle == null && (title == 'Nova conversa' || title == 'Conversa' || title.isEmpty)) {
+        if (explicitTitle == null && _isDefaultTitle(title)) {
           if (messages.isNotEmpty) {
             title = _truncate(messages.first.content, 40);
           }
         }
 
-        // Self-healing: if the backend title is still "Nova conversa" but we have full content (user + AI),
+        // Self-healing: if the backend title is still default but we have full content (user + AI),
         // push the calculated title to the server to fix it permanently.
-        if (title != 'Nova conversa' && c.title == 'Nova conversa' && messages.length >= 2) {
+        if (!_isDefaultTitle(title) && _isDefaultTitle(c.title) && messages.length >= 2) {
           _repo.updateConversation(c.id, title: title).catchError((e) {
             debugPrint('CONV: Failed to push self-healing title: $e');
             return c; // Return current as fallback to satisfy type
@@ -332,7 +346,9 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
       }).toList();
     } else {
       final title = explicitTitle ??
-          (messages.isNotEmpty ? _truncate(messages.first.content, 40) : 'Conversa');
+          (messages.isNotEmpty
+              ? _truncate(messages.first.content, 40)
+              : lookupCurrentLocalizations().conversationDefault);
       final newConv = ConversationEntity(
         id: targetId,
         title: title,

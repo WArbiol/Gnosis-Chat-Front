@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/second_chamber_dialog.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/second_chamber_success_dialog.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/delete_account_dialog.dart';
 import 'package:gnosis_chat/shared/providers/user_provider.dart';
+import 'package:gnosis_chat/shared/widgets/language_selector.dart';
 import 'package:gnosis_chat/shared/widgets/user_avatar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,8 +19,9 @@ class ProfileBottomSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final user = ref.watch(userProvider);
-    final planLabel = _planLabel(user?.plan);
+    final planLabel = l10n.planBadge(user?.plan);
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -66,7 +69,7 @@ class ProfileBottomSheet extends ConsumerWidget {
               Text(
                 user?.email ??
                     Supabase.instance.client.auth.currentUser?.email ??
-                    'Usuário',
+                    l10n.userDefaultName,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: AppColors.onSurface,
                   fontWeight: FontWeight.w600,
@@ -121,8 +124,8 @@ class ProfileBottomSheet extends ConsumerWidget {
               _ActionTile(
                 icon: Icons.workspace_premium_rounded,
                 label: (user?.plan == 'basic' || user?.plan == 'premium')
-                    ? 'Gerenciar Assinatura'
-                    : 'Gerenciar Plano',
+                    ? l10n.manageSubscription
+                    : l10n.managePlan,
                 onTap: () {
                   Navigator.of(context).pop();
                   context.push('/subscription');
@@ -135,7 +138,7 @@ class ProfileBottomSheet extends ConsumerWidget {
               if ((user?.chamberLevel ?? 1) < 2) ...[
                 _ActionTile(
                   icon: Icons.lock_outline_rounded,
-                  label: 'Acessar conteúdos da 2ª Câmara',
+                  label: l10n.accessSecondChamber,
                   onTap: () async {
                     final unlocked = await SecondChamberDialog.show(context);
                     if (unlocked == true && context.mounted) {
@@ -147,16 +150,21 @@ class ProfileBottomSheet extends ConsumerWidget {
               ] else ...[
                 _ActionTile(
                   icon: Icons.lock_open_rounded,
-                  label: 'Restringir acesso à 1ª Câmara',
+                  label: l10n.restrictToFirstChamber,
                   onTap: () => _confirmRevert(context, ref),
                 ),
                 const SizedBox(height: 8),
               ],
 
+              // Language selector (PT / ES / EN)
+              const LanguageSelector(),
+
+              const SizedBox(height: 8),
+
               // Logout button
               _ActionTile(
                 icon: Icons.logout_rounded,
-                label: 'Sair',
+                label: l10n.signOut,
                 isDestructive: true,
                 onTap: () => _confirmLogout(context, ref),
               ),
@@ -242,7 +250,7 @@ class ProfileBottomSheet extends ConsumerWidget {
 
                   // Subtitle Tracker
                   Text(
-                    'ENCERRAR SESSÃO',
+                    ctx.l10n.logoutHeader,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -253,9 +261,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                   const SizedBox(height: 6),
 
                   // Title
-                  const Text(
-                    'Sair da conta?',
-                    style: TextStyle(
+                  Text(
+                    ctx.l10n.logoutTitle,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.onSurface,
@@ -264,10 +272,10 @@ class ProfileBottomSheet extends ConsumerWidget {
                   const SizedBox(height: 10),
 
                   // Description
-                  const Text(
-                    'Você poderá entrar novamente a qualquer momento para acessar seu histórico e conversas salvas.',
+                  Text(
+                    ctx.l10n.logoutDescription,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 13,
                       height: 1.45,
                       color: AppColors.onSurfaceVariant,
@@ -291,9 +299,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
-                            'Cancelar',
-                            style: TextStyle(
+                          child: Text(
+                            ctx.l10n.cancel,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.onSurface,
@@ -324,9 +332,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
-                            'Sair',
-                            style: TextStyle(
+                          child: Text(
+                            ctx.l10n.signOut,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: AppColors.flame,
@@ -405,7 +413,7 @@ class ProfileBottomSheet extends ConsumerWidget {
 
                   // Subtitle Tracker
                   Text(
-                    'ACESSO À 2ª CÂMARA',
+                    ctx.l10n.secondChamberHeader,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -416,9 +424,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                   const SizedBox(height: 6),
 
                   // Title
-                  const Text(
-                    'Restringir acesso?',
-                    style: TextStyle(
+                  Text(
+                    ctx.l10n.restrictAccessTitle,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.onSurface,
@@ -427,10 +435,10 @@ class ProfileBottomSheet extends ConsumerWidget {
                   const SizedBox(height: 10),
 
                   // Description
-                  const Text(
-                    'Você deixará de visualizar os conteúdos exclusivos da 2ª Câmara. Poderá solicitar acesso novamente a qualquer momento.',
+                  Text(
+                    ctx.l10n.restrictAccessDescription,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 13,
                       height: 1.45,
                       color: AppColors.onSurfaceVariant,
@@ -454,9 +462,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
-                            'Cancelar',
-                            style: TextStyle(
+                          child: Text(
+                            ctx.l10n.cancel,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.onSurface,
@@ -474,9 +482,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                             ref.read(authProvider.notifier).revertToFirstChamber();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Acesso restrito à 1ª Câmara.'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(context.l10n.restrictedToFirstChamberNotice),
+                                  duration: const Duration(seconds: 2),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -494,9 +502,9 @@ class ProfileBottomSheet extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
-                            'Restringir',
-                            style: TextStyle(
+                          child: Text(
+                            ctx.l10n.restrictAction,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: AppColors.flame,
@@ -513,14 +521,6 @@ class ProfileBottomSheet extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  static String _planLabel(String? plan) {
-    return switch (plan) {
-      'basic' => '✨ Plano Básico',
-      'premium' => '👑 Plano Premium',
-      _ => 'Plano Gratuito',
-    };
   }
 
   static Color _planColor(String? plan) {
@@ -559,7 +559,7 @@ class _ChamberBadge extends StatelessWidget {
         ),
       ),
       child: Text(
-        _isSecond ? '⚜️ 2ª Câmara' : '⚜️ 1ª Câmara',
+        _isSecond ? context.l10n.secondChamberBadge : context.l10n.firstChamberBadge,
         style: TextStyle(
           color: _isSecond ? AppColors.accent : AppColors.onSurfaceVariant,
           fontSize: 12,
@@ -661,7 +661,7 @@ class _DeleteAccountLinkState extends State<_DeleteAccountLink> {
               decoration: _isHovered ? TextDecoration.underline : TextDecoration.none,
               decorationColor: AppColors.error.withValues(alpha: 0.8),
             ),
-            child: const Text('Excluir conta'),
+            child: Text(context.l10n.deleteAccountLink),
           ),
         ),
       ),

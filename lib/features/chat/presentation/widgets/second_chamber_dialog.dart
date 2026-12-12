@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 
 class SecondChamberDialog extends ConsumerStatefulWidget {
@@ -38,7 +39,7 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
     final input = _passCtrl.text.trim();
 
     if (input.isEmpty) {
-      setState(() => _error = 'Insira o passe de entrada');
+      setState(() => _error = context.l10n.secondChamberEmptyError);
       return;
     }
 
@@ -122,7 +123,7 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
                     colors: [AppColors.accent, AppColors.accentLight],
                   ).createShader(bounds),
                   child: Text(
-                    'Portões da 2ª Câmara',
+                    context.l10n.secondChamberGatesTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -134,7 +135,7 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
                 const SizedBox(height: 8),
 
                 Text(
-                  'Qual o passe de entrada?',
+                  context.l10n.secondChamberPrompt,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
@@ -158,7 +159,7 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
                     fontSize: 15,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Passe de entrada...',
+                    hintText: context.l10n.secondChamberHint,
                     hintStyle: TextStyle(
                       color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
                       fontSize: 14,
@@ -226,9 +227,9 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'Cancelar',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.cancel,
+                          style: const TextStyle(
                             color: AppColors.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                           ),
@@ -264,10 +265,10 @@ class _SecondChamberDialogState extends ConsumerState<SecondChamberDialog> {
                                         ),
                                       ),
                                     )
-                                  : const Text(
-                                      'Entrar',
+                                  : Text(
+                                      context.l10n.enterAction,
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         color: AppColors.background,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 15,

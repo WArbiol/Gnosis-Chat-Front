@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
+import 'package:gnosis_chat/l10n/generated/app_localizations.dart';
 
 class SubscriptionSuccessDialog extends StatelessWidget {
   const SubscriptionSuccessDialog({super.key, required this.plan});
@@ -20,7 +22,7 @@ class SubscriptionSuccessDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _getPlanConfig(plan);
+    final config = _getPlanConfig(plan, context.l10n);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -210,26 +212,26 @@ class SubscriptionSuccessDialog extends StatelessWidget {
     );
   }
 
-  static _SuccessConfig _getPlanConfig(String plan) {
+  static _SuccessConfig _getPlanConfig(String plan, AppLocalizations l10n) {
     if (plan == 'premium') {
-      return const _SuccessConfig(
+      return _SuccessConfig(
         primaryColor: AppColors.accent,
         secondaryColor: AppColors.accentLight,
         emoji: '👑',
-        title: 'Bem-vindo ao Premium',
-        subtitle: 'O CAMINHO DO MESTRE',
-        description: 'Agora você tem acesso a até 1.000 perguntas/mês e prioridade no modelo avançado.',
-        buttonText: 'Iniciar Estudos',
+        title: l10n.welcomeToPremiumTitle,
+        subtitle: l10n.premiumSuccessSubtitle,
+        description: l10n.premiumSuccessDesc,
+        buttonText: l10n.startStudying,
       );
     }
-    return const _SuccessConfig(
+    return _SuccessConfig(
       primaryColor: AppColors.primary,
       secondaryColor: AppColors.primaryLight,
       emoji: '✨',
-      title: 'Plano Básico Ativado',
-      subtitle: 'ACESSO EXPANDIDO',
-      description: 'Você acaba de liberar até 100 perguntas/mês para acelerar seus estudos e pesquisas.',
-      buttonText: 'Aproveitar Plano',
+      title: l10n.basicActivatedTitle,
+      subtitle: l10n.basicSuccessSubtitle,
+      description: l10n.basicSuccessDesc,
+      buttonText: l10n.enjoyPlanButton,
     );
   }
 }

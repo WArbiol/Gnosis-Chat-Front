@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:gnosis_chat/features/auth/data/auth_remote_source.dart';
 import 'package:gnosis_chat/features/auth/data/auth_repository.dart';
 import 'package:gnosis_chat/features/auth/data/user_cache.dart';
@@ -152,6 +154,9 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
         debugPrint('AUTH: Profile obtained. Plan: ${user.plan}, Avatar: ${user.avatarUrl}');
         RevenueCatService.logIn(user.id);
         state = app.AuthState.authenticated(user);
+        unawaited(
+          _ref.read(localeProvider.notifier).syncFromAccount(user.preferredLocale),
+        );
       } else {
         debugPrint('AUTH: Fetch skipped (user null or unmounted)');
       }
@@ -219,6 +224,9 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
       final user = await _repo.signInWithProvider(provider);
       debugPrint('AUTH: Social Login Succeeded.');
       state = app.AuthState.authenticated(user);
+      unawaited(
+        _ref.read(localeProvider.notifier).syncFromAccount(user.preferredLocale),
+      );
     } catch (e) {
       if (e.toString().contains('CANCELLED') ||
           e.toString().contains('popup_closed') ||
@@ -273,6 +281,7 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
   }
 
   Future<String?> unlockSecondChamber(String passcode) async {
+    final l10n = lookupCurrentLocalizations();
     return state.maybeWhen(
       authenticated: (user) async {
         try {
@@ -282,14 +291,35 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
             state = app.AuthState.authenticated(updatedUser);
             return null; // Success
           } else {
-            return result['reason'] as String? ?? 'Passe incorreto. Tente novamente.';
+            return result['code'] == 'INVALID_PASSCODE'
+                ? l10n.secondChamberInvalidError
+                : (result['reason'] as String? ?? l10n.secondChamberInvalidError);
           }
         } catch (e) {
           debugPrint('AUTH: Error unlocking second chamber: $e');
-          return 'Erro de conexão. Tente novamente mais tarde.';
+          return l10n.authConnectionError;
         }
       },
-      orElse: () async => 'Usuário não autenticado.',
+      orElse: () async => l10n.authNotAuthenticated,
+    );
+  }
+
+  Future<void> updatePreferredLocale(String? preferredLocale) async {
+    await state.maybeWhen(
+      authenticated: (user) async {
+        try {
+          final updatedUser = await _repo.updateProfile(
+            preferredLocale: preferredLocale,
+            updatePreferredLocale: true,
+          );
+          if (mounted) {
+            state = app.AuthState.authenticated(updatedUser);
+          }
+        } catch (e) {
+          debugPrint('AUTH: Error updating preferred_locale: $e');
+        }
+      },
+      orElse: () async {},
     );
   }
 

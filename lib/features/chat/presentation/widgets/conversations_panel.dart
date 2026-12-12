@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/domain/conversation_entity.dart';
 import 'package:gnosis_chat/features/chat/presentation/conversation_provider.dart';
 
@@ -62,7 +63,7 @@ class _ConversationsPanelState extends ConsumerState<ConversationsPanel> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Conversas',
+                    context.l10n.conversationsTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.onSurface,
                       fontWeight: FontWeight.w600,
@@ -85,7 +86,7 @@ class _ConversationsPanelState extends ConsumerState<ConversationsPanel> {
                   fontSize: 14,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Buscar conversas...',
+                  hintText: context.l10n.searchConversationsHint,
                   hintStyle: TextStyle(
                     color: AppColors.onSurfaceVariant.withValues(alpha: 0.5),
                     fontSize: 14,
@@ -163,7 +164,7 @@ class _NewConversationButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onTap,
-      tooltip: 'Nova conversa',
+      tooltip: context.l10n.newConversation,
       style: IconButton.styleFrom(
         fixedSize: const Size(44, 44),
         backgroundColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
@@ -208,16 +209,16 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Excluir conversa?',
-          style: TextStyle(
+        title: Text(
+          dialogCtx.l10n.deleteConversationTitle,
+          style: const TextStyle(
             color: AppColors.onSurface,
             fontWeight: FontWeight.w600,
             fontSize: 18,
           ),
         ),
         content: Text(
-          'Tem certeza de que deseja excluir "${widget.conversation.title}"? Esta ação não pode ser desfeita.',
+          dialogCtx.l10n.deleteConversationBody(widget.conversation.title),
           style: const TextStyle(
             color: AppColors.onSurfaceVariant,
             fontSize: 14,
@@ -227,9 +228,9 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text(
-              'Cancelar',
-              style: TextStyle(color: AppColors.onSurfaceVariant),
+            child: Text(
+              dialogCtx.l10n.cancel,
+              style: const TextStyle(color: AppColors.onSurfaceVariant),
             ),
           ),
           FilledButton(
@@ -241,7 +242,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
               ),
             ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Excluir'),
+            child: Text(dialogCtx.l10n.delete),
           ),
         ],
       ),
@@ -261,9 +262,9 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Renomear conversa',
-          style: TextStyle(
+        title: Text(
+          dialogCtx.l10n.renameConversationTitle,
+          style: const TextStyle(
             color: AppColors.onSurface,
             fontWeight: FontWeight.w600,
             fontSize: 18,
@@ -274,7 +275,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
           autofocus: true,
           style: const TextStyle(color: AppColors.onSurface, fontSize: 14),
           decoration: InputDecoration(
-            hintText: 'Novo título',
+            hintText: dialogCtx.l10n.newTitleHint,
             hintStyle: TextStyle(
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.5),
             ),
@@ -298,9 +299,9 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text(
-              'Cancelar',
-              style: TextStyle(color: AppColors.onSurfaceVariant),
+            child: Text(
+              dialogCtx.l10n.cancel,
+              style: const TextStyle(color: AppColors.onSurfaceVariant),
             ),
           ),
           FilledButton(
@@ -320,7 +321,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
               }
               Navigator.of(dialogCtx).pop();
             },
-            child: const Text('Salvar'),
+            child: Text(dialogCtx.l10n.save),
           ),
         ],
       ),
@@ -357,7 +358,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                   color: AppColors.accent,
                 ),
                 title: Text(
-                  isPinned ? 'Desafixar do topo' : 'Fixar no topo',
+                  isPinned ? sheetCtx.l10n.unpinFromTop : sheetCtx.l10n.pinToTop,
                   style: const TextStyle(color: AppColors.onSurface, fontSize: 15),
                 ),
                 onTap: () {
@@ -369,9 +370,9 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
               ),
               ListTile(
                 leading: const Icon(Icons.edit_outlined, color: AppColors.onSurface),
-                title: const Text(
-                  'Renomear conversa',
-                  style: TextStyle(color: AppColors.onSurface, fontSize: 15),
+                title: Text(
+                  sheetCtx.l10n.renameConversationTitle,
+                  style: const TextStyle(color: AppColors.onSurface, fontSize: 15),
                 ),
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
@@ -380,9 +381,9 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
               ),
               ListTile(
                 leading: const Icon(Icons.delete_outline_rounded, color: AppColors.flame),
-                title: const Text(
-                  'Excluir conversa',
-                  style: TextStyle(color: AppColors.flame, fontSize: 15),
+                title: Text(
+                  sheetCtx.l10n.deleteConversationAction,
+                  style: const TextStyle(color: AppColors.flame, fontSize: 15),
                 ),
                 onTap: () async {
                   Navigator.of(sheetCtx).pop();
@@ -460,7 +461,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                             children: [
                               if (isPinned) ...[
                                 Text(
-                                  'Fixada • ',
+                                  context.l10n.pinnedPrefix,
                                   style: TextStyle(
                                     color: AppColors.accent.withValues(alpha: 0.8),
                                     fontSize: 11,
@@ -469,7 +470,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                                 ),
                               ],
                               Text(
-                                _formatDate(widget.conversation.updatedAt),
+                                _formatDate(context, widget.conversation.updatedAt),
                                 style: TextStyle(
                                   color: AppColors.onSurfaceVariant.withValues(
                                     alpha: 0.4,
@@ -489,7 +490,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                           size: 18,
                           color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
                         ),
-                        tooltip: 'Opções',
+                        tooltip: context.l10n.options,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 140),
                         color: AppColors.surface,
@@ -528,7 +529,7 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  isPinned ? 'Desafixar' : 'Fixar no topo',
+                                  isPinned ? menuCtx.l10n.unpinAction : menuCtx.l10n.pinToTop,
                                   style: const TextStyle(
                                     color: AppColors.onSurface,
                                     fontSize: 13,
@@ -537,20 +538,20 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                               ],
                             ),
                           ),
-                          const PopupMenuItem<String>(
+                          PopupMenuItem<String>(
                             value: 'rename',
                             height: 36,
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.edit_outlined,
                                   size: 16,
                                   color: AppColors.onSurface,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'Renomear',
-                                  style: TextStyle(
+                                  menuCtx.l10n.renameAction,
+                                  style: const TextStyle(
                                     color: AppColors.onSurface,
                                     fontSize: 13,
                                   ),
@@ -558,20 +559,20 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
                               ],
                             ),
                           ),
-                          const PopupMenuItem<String>(
+                          PopupMenuItem<String>(
                             value: 'delete',
                             height: 36,
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.delete_outline_rounded,
                                   size: 16,
                                   color: AppColors.flame,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'Excluir',
-                                  style: TextStyle(
+                                  menuCtx.l10n.delete,
+                                  style: const TextStyle(
                                     color: AppColors.flame,
                                     fontSize: 13,
                                   ),
@@ -590,15 +591,16 @@ class _ConversationTileState extends ConsumerState<_ConversationTile> {
       );
   }
 
-  static String _formatDate(DateTime date) {
+  static String _formatDate(BuildContext context, DateTime date) {
+    final l10n = context.l10n;
     final localDate = date.toLocal();
     final now = DateTime.now();
     final diff = now.difference(localDate);
 
-    if (diff.isNegative || diff.inMinutes < 1) return 'Agora';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min atrás';
-    if (diff.inHours < 24) return '${diff.inHours}h atrás';
-    if (diff.inDays < 7) return '${diff.inDays}d atrás';
+    if (diff.isNegative || diff.inMinutes < 1) return l10n.timeJustNow;
+    if (diff.inMinutes < 60) return l10n.timeMinutesAgo(diff.inMinutes);
+    if (diff.inHours < 24) return l10n.timeHoursAgo(diff.inHours);
+    if (diff.inDays < 7) return l10n.timeDaysAgo(diff.inDays);
 
     return '${localDate.day.toString().padLeft(2, '0')}/${localDate.month.toString().padLeft(2, '0')}';
   }
@@ -626,7 +628,7 @@ class _LoadingState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Carregando conversas...',
+            context.l10n.loadingConversations,
             style: TextStyle(
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.5),
               fontSize: 13,
@@ -661,7 +663,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            hasSearch ? 'Nenhum resultado' : 'Nenhuma conversa ainda',
+            hasSearch ? context.l10n.noSearchResults : context.l10n.noConversationsYet,
             style: TextStyle(
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
               fontSize: 14,

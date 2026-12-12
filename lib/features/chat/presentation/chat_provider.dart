@@ -55,7 +55,8 @@ final chatProvider =
 /// Tracks which conversation ID is currently generating an AI response (null if none).
 final loadingConversationIdProvider = StateProvider<String?>((ref) => null);
 
-/// Tracks the current agent status message displayed during loading.
+/// Tracks the current agent status code (e.g. 'orchestrator', 'researcher', 'writer')
+/// displayed during loading; translated in UI via [AppLocalizationsHelpers.agentStatusLabel].
 final agentStatusProvider = StateProvider<String?>((ref) => null);
 
 const _uuid = Uuid();
@@ -93,7 +94,7 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
       _ref.read(loadingConversationIdProvider.notifier).state = 'NEW_CONV'; // Show loading while creating
     }
 
-    _ref.read(agentStatusProvider.notifier).state = 'Compreendendo o propósito e o escopo...';
+    _ref.read(agentStatusProvider.notifier).state = 'orchestrator';
 
     try {
       if (activeId == null) {
@@ -123,7 +124,7 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
         query,
         uiFilters: uiFilters,
         onStatusUpdate: (agent, msg) {
-          _ref.read(agentStatusProvider.notifier).state = msg;
+          _ref.read(agentStatusProvider.notifier).state = agent;
           if (agent == 'writer') {
             streamingContent = ''; // clear buffer if rewrites happen
           }

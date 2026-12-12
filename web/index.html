@@ -160,13 +160,15 @@
   </script>
   <!-- Web Speech API Helper for direct, reliable TTS on all browsers (Safari iOS, Chrome, etc.) -->
   <script>
-    window.gnosisSpeak = function(text, pitch, rate) {
+    window.gnosisSpeak = function(text, pitch, rate, langTag) {
       try {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         
+        var targetLang = (langTag || 'pt-BR');
+        var targetPrefix = targetLang.toLowerCase().split('-')[0];
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'pt-BR';
+        u.lang = targetLang;
         u.pitch = pitch || 0.88;
         u.rate = rate || 1.0;
         
@@ -178,7 +180,7 @@
 
           var bestVoice = null;
           var maleVoice = null;
-          var fallbackPtVoice = null;
+          var fallbackVoice = null;
 
           for (var i = 0; i < voices.length; i++) {
             var v = voices[i];
@@ -187,28 +189,37 @@
             var uri = (v.voiceURI || '').toLowerCase();
             var combined = name + ' ' + uri + ' ' + lang;
 
-            var isPortuguese = lang.indexOf('pt') !== -1 ||
-                               combined.indexOf('brazil') !== -1 ||
-                               combined.indexOf('brasil') !== -1 ||
-                               combined.indexOf('portug') !== -1 ||
-                               combined.indexOf('pt-br') !== -1;
+            var matchesLang = false;
+            if (targetPrefix === 'pt') {
+              matchesLang = lang.indexOf('pt') === 0 ||
+                            combined.indexOf('brazil') !== -1 ||
+                            combined.indexOf('brasil') !== -1 ||
+                            combined.indexOf('portug') !== -1;
+            } else if (targetPrefix === 'es') {
+              matchesLang = lang.indexOf('es') === 0 ||
+                            combined.indexOf('spanish') !== -1 ||
+                            combined.indexOf('español') !== -1 ||
+                            combined.indexOf('espanol') !== -1;
+            } else {
+              matchesLang = lang.indexOf('en') === 0 || combined.indexOf('english') !== -1;
+            }
 
-            if (isPortuguese) {
+            if (matchesLang) {
               if (isIOS) {
-                // On iOS (iPhone / iPad): Prioritize Siri pt-BR voice
                 if (combined.indexOf('siri') !== -1) {
                   bestVoice = v;
-                  break; // Top priority found for iOS
+                  break;
                 }
               } else if (isAndroid) {
-                // On Android (Chrome / Mobile Android): Prioritize pt-br-x-* voices
-                if (combined.indexOf('pt-br-x') !== -1 || combined.indexOf('pt_br_x') !== -1) {
+                if (targetPrefix === 'pt' && (combined.indexOf('pt-br-x') !== -1 || combined.indexOf('pt_br_x') !== -1)) {
                   if (combined.indexOf('ptd') !== -1 || combined.indexOf('pte') !== -1 || combined.indexOf('afs') !== -1) {
                     bestVoice = v;
                     if (combined.indexOf('ptd') !== -1) break;
                   } else if (!bestVoice) {
                     bestVoice = v;
                   }
+                } else if (combined.indexOf(targetPrefix + '-') !== -1 && combined.indexOf('-x-') !== -1 && !bestVoice) {
+                  bestVoice = v;
                 }
               }
 
@@ -221,6 +232,8 @@
                            combined.indexOf('jorge') !== -1 ||
                            combined.indexOf('fabio') !== -1 ||
                            combined.indexOf('arthur') !== -1 ||
+                           combined.indexOf('diego') !== -1 ||
+                           combined.indexOf('carlos') !== -1 ||
                            (combined.indexOf('male') !== -1 && combined.indexOf('female') === -1) ||
                            combined.indexOf('standard-b') !== -1 ||
                            combined.indexOf('standard-c') !== -1 ||
@@ -233,13 +246,13 @@
                 maleVoice = v;
               }
 
-              if (!fallbackPtVoice) {
-                fallbackPtVoice = v;
+              if (!fallbackVoice) {
+                fallbackVoice = v;
               }
             }
           }
 
-          var selectedVoice = bestVoice || maleVoice || fallbackPtVoice;
+          var selectedVoice = bestVoice || maleVoice || fallbackVoice;
           if (selectedVoice) {
             u.voice = selectedVoice;
           }

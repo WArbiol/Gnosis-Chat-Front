@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class SubscriptionCancelDialog extends StatelessWidget {
   const SubscriptionCancelDialog({
@@ -138,10 +139,10 @@ class SubscriptionCancelDialog extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   // Title
-                  const Text(
-                    'Cancelar Assinatura?',
+                  Text(
+                    context.l10n.cancelSubscriptionDialogTitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       color: AppColors.onSurface,
@@ -173,17 +174,17 @@ class SubscriptionCancelDialog extends StatelessWidget {
                               height: 1.45,
                             ),
                             children: [
-                              const TextSpan(
-                                text: 'Você continuará com ',
+                              TextSpan(
+                                text: context.l10n.cancelSubscriptionKeepAccessPrefix,
                               ),
                               TextSpan(
-                                text: 'acesso total ao $planName',
+                                text: context.l10n.cancelSubscriptionFullAccessTo(planName),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.onSurface,
                                 ),
                               ),
-                              const TextSpan(text: ' até:'),
+                              TextSpan(text: context.l10n.cancelSubscriptionUntil),
                             ],
                           ),
                         ),
@@ -214,7 +215,7 @@ class SubscriptionCancelDialog extends StatelessWidget {
                               Text(
                                 formattedDate.isNotEmpty
                                     ? formattedDate
-                                    : 'o final do período pago',
+                                    : context.l10n.endOfPaidPeriodFallback,
                                 style: const TextStyle(
                                   color: accentColor,
                                   fontWeight: FontWeight.w700,
@@ -228,7 +229,7 @@ class SubscriptionCancelDialog extends StatelessWidget {
                         const SizedBox(height: 10),
 
                         Text(
-                          'Após esta data, sua conta retornará automaticamente ao plano Gratuito.',
+                          context.l10n.cancelSubscriptionAfterDate,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
@@ -264,9 +265,9 @@ class SubscriptionCancelDialog extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                             ),
-                            child: const Text(
-                              'Confirmar',
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.confirm,
+                              style: const TextStyle(
                                 color: AppColors.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -295,9 +296,9 @@ class SubscriptionCancelDialog extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                             ),
-                            child: const Text(
-                              'Manter Plano',
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.keepPlanButton,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/empty_state.dart';
+import 'helpers/l10n_test_helper.dart';
 
 void main() {
   testWidgets('EmptyState renders logo and welcome texts', (
@@ -15,7 +16,8 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        child: MaterialApp(
+        child: buildLocalizedTestApp(
+          locale: const Locale('pt'),
           home: Scaffold(body: EmptyState(glowAnim: animation)),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, this.onRetry});
@@ -30,7 +31,7 @@ class ErrorView extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               ),
             ],
           ],

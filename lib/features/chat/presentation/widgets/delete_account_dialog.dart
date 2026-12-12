@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/shared/providers/user_provider.dart';
 
@@ -26,11 +27,11 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
         context.go('/login');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Row(
+            content: Row(
               children: [
-                Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
-                SizedBox(width: 12),
-                Text('Sua conta foi excluída com sucesso.'),
+                const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 12),
+                Expanded(child: Text(context.l10n.deleteAccountSuccess)),
               ],
             ),
             backgroundColor: AppColors.surfaceVariant,
@@ -44,7 +45,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
         setState(() => _isDeleting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao excluir conta: $e'),
+            content: Text(context.l10n.deleteAccountError(e.toString())),
             backgroundColor: AppColors.error,
           ),
         );
@@ -114,7 +115,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
 
               // Title
               Text(
-                'Excluir conta permanentemente?',
+                context.l10n.deleteAccountTitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: AppColors.onSurface,
@@ -127,7 +128,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
 
               // Message
               Text(
-                'Esta ação é irreversível. Todas as suas conversas criptografadas e histórico de perguntas serão apagados definitivamente dos nossos servidores.',
+                context.l10n.deleteAccountDescription,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceVariant,
@@ -159,7 +160,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Sua assinatura ativa do Plano Ilimitado será cancelada automaticamente.',
+                          context.l10n.deleteAccountStripeWarning,
                           style: TextStyle(
                             color: AppColors.onSurface.withValues(alpha: 0.9),
                             fontSize: 12,
@@ -196,7 +197,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Você possui uma assinatura via loja de aplicativos. Lembre-se de cancelá-la nos Ajustes do seu aparelho para evitar novas cobranças.',
+                              context.l10n.deleteAccountStoreWarning,
                               style: TextStyle(
                                 color: AppColors.onSurface.withValues(alpha: 0.9),
                                 fontSize: 12,
@@ -221,8 +222,8 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                           icon: const Icon(Icons.open_in_new_rounded, size: 14, color: Colors.amber),
                           label: Text(
                             user?.subscriptionProvider == 'apple'
-                                ? 'Gerenciar na App Store'
-                                : 'Gerenciar na Play Store',
+                                ? context.l10n.manageInAppStore
+                                : context.l10n.manageInPlayStore,
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -261,9 +262,9 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                       ),
                       elevation: 2,
                     ),
-                    child: const Text(
-                      'Cancelar e Manter Minha Conta',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.cancelAndKeepAccount,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -342,7 +343,7 @@ class _DestructiveActionLinkState extends State<_DestructiveActionLink> {
                 decoration: _isHovered ? TextDecoration.underline : TextDecoration.none,
                 decorationColor: AppColors.error.withValues(alpha: 0.8),
               ),
-              child: const Text('Excluir conta definitivamente'),
+              child: Text(context.l10n.deleteAccountPermanentlyAction),
             ),
           ),
         ),

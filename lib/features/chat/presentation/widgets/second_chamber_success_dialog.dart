@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class SecondChamberSuccessDialog extends StatelessWidget {
   const SecondChamberSuccessDialog({super.key});
@@ -118,10 +119,10 @@ class SecondChamberSuccessDialog extends StatelessWidget {
                     shaderCallback: (bounds) => const LinearGradient(
                       colors: [AppColors.accent, AppColors.accentLight],
                     ).createShader(bounds),
-                    child: const Text(
-                      'Bem-vindo à 2ª Câmara',
+                    child: Text(
+                      context.l10n.secondChamberWelcomeTitle,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
@@ -133,9 +134,9 @@ class SecondChamberSuccessDialog extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // Congratulations subtitle
-                  const Text(
-                    'Acesso Concedido',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.accessGrantedSubtitle,
+                    style: const TextStyle(
                       color: AppColors.accent,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -171,12 +172,12 @@ class SecondChamberSuccessDialog extends StatelessWidget {
                           Navigator.of(context).pop();
                         },
                         borderRadius: BorderRadius.circular(16),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(
-                            'Iniciar Estudos',
+                            context.l10n.startStudying,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.background,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,

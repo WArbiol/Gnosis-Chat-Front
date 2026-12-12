@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:gnosis_chat/services/audio/web_tts.dart';
 
 enum TtsPlaybackStatus { stopped, playing, paused }
@@ -158,6 +160,7 @@ class TtsNotifier extends StateNotifier<TtsState> {
           sentence,
           state.pitch,
           state.speechRate,
+          _ttsLocaleTag(),
         );
       } catch (e) {
         debugPrint('Web TTS speak error: $e');
@@ -173,20 +176,35 @@ class TtsNotifier extends StateNotifier<TtsState> {
     }
   }
 
+  static String _ttsLocaleTag([String? langCode]) {
+    final code = (langCode ?? resolveCurrentEffectiveLocale().languageCode).toLowerCase();
+    return switch (code) {
+      'pt' => 'pt-BR',
+      'es' => 'es-ES',
+      _ => 'en-US',
+    };
+  }
+
   Future<void> _configureVoice() async {
     if (kIsWeb) return;
 
     try {
-      await _flutterTts.setLanguage('pt-BR');
+      final langCode = resolveCurrentEffectiveLocale().languageCode;
+      final ttsTag = _ttsLocaleTag(langCode);
+      await _flutterTts.setLanguage(ttsTag);
       await _flutterTts.setSpeechRate(state.speechRate);
       await _flutterTts.setPitch(state.pitch);
 
       final dynamic voices = await _flutterTts.getVoices;
       if (voices is List && voices.isNotEmpty) {
-        final selectedVoice = selectBestVoice(voices, defaultTargetPlatform);
+        final selectedVoice = selectBestVoice(
+          voices,
+          defaultTargetPlatform,
+          langCode,
+        );
         if (selectedVoice != null) {
           final voiceName = selectedVoice['name']?.toString() ?? '';
-          final voiceLocale = selectedVoice['locale']?.toString() ?? 'pt-BR';
+          final voiceLocale = selectedVoice['locale']?.toString() ?? ttsTag;
           await _flutterTts.setVoice({
             'name': voiceName,
             'locale': voiceLocale,
@@ -198,23 +216,22 @@ class TtsNotifier extends StateNotifier<TtsState> {
     }
   }
 
-  /// Selects the best Portuguese (pt-BR) voice based on the target platform.
-  /// - iOS: Prioritizes Siri pt-BR voice, falling back to natural male voices or any pt-BR voice.
-  /// - Android: Prioritizes pt-br-x-* voices (Google TTS models), falling back to male voices or any pt-BR voice.
-  /// - Other / Desktop: Prioritizes natural male voices for calm, deep delivery.
+  /// Selects the best voice for the requested [languageCode] (`pt`, `es`, or `en`).
   static Map<dynamic, dynamic>? selectBestVoice(
     List<dynamic> voices, [
     TargetPlatform? platform,
+    String languageCode = 'pt',
   ]) {
     if (voices.isEmpty) return null;
 
     final targetPlatform = platform ?? defaultTargetPlatform;
     final isIos = targetPlatform == TargetPlatform.iOS;
     final isAndroid = targetPlatform == TargetPlatform.android;
+    final targetLang = languageCode.toLowerCase();
 
     Map<dynamic, dynamic>? bestPlatformVoice;
     Map<dynamic, dynamic>? bestMaleVoice;
-    Map<dynamic, dynamic>? fallbackPtVoice;
+    Map<dynamic, dynamic>? fallbackLangVoice;
 
     for (final v in voices) {
       if (v is! Map) continue;
@@ -227,14 +244,21 @@ class TtsNotifier extends StateNotifier<TtsState> {
           (v['voiceURI'] ?? v['identifier'] ?? '').toString().toLowerCase();
       final combined = '$name $voiceUri $locale';
 
-      final isPortuguese = locale.contains('pt') ||
-          combined.contains('portug') ||
-          combined.contains('brasil') ||
-          combined.contains('brazil') ||
-          combined.contains('pt-br') ||
-          combined.contains('pt_br');
+      final matchesLang = switch (targetLang) {
+        'pt' => locale.startsWith('pt') ||
+            combined.contains('portug') ||
+            combined.contains('brasil') ||
+            combined.contains('brazil') ||
+            combined.contains('pt-br') ||
+            combined.contains('pt_br'),
+        'es' => locale.startsWith('es') ||
+            combined.contains('spanish') ||
+            combined.contains('español') ||
+            combined.contains('espanol'),
+        _ => locale.startsWith('en') || combined.contains('english'),
+      };
 
-      if (!isPortuguese) continue;
+      if (!matchesLang) continue;
 
       final isLowQualitySynthetic =
           voiceUri.contains('super-compact') ||
@@ -260,8 +284,9 @@ class TtsNotifier extends StateNotifier<TtsState> {
           bestPlatformVoice ??= v;
         }
       } else if (isAndroid) {
-        // Android: Top priority is pt-br-x-* voices
-        if (combined.contains('pt-br-x') || combined.contains('pt_br_x')) {
+        // Android: Prioritize Google TTS neural models for the target language
+        if (targetLang == 'pt' &&
+            (combined.contains('pt-br-x') || combined.contains('pt_br_x'))) {
           final isPreferredVariant = combined.contains('ptd') ||
               combined.contains('pte') ||
               combined.contains('afs');
@@ -273,6 +298,8 @@ class TtsNotifier extends StateNotifier<TtsState> {
           } else {
             bestPlatformVoice ??= v;
           }
+        } else if (combined.contains('$targetLang-') && combined.contains('-x-')) {
+          bestPlatformVoice ??= v;
         }
       }
 
@@ -290,6 +317,9 @@ class TtsNotifier extends StateNotifier<TtsState> {
           name.contains('jorge') ||
           name.contains('fabio') ||
           name.contains('arthur') ||
+          name.contains('diego') ||
+          name.contains('carlos') ||
+          name.contains('alex') ||
           name.contains('standard-b') ||
           name.contains('standard-c') ||
           name.contains('standard-d') ||
@@ -302,18 +332,15 @@ class TtsNotifier extends StateNotifier<TtsState> {
           bestMaleVoice = v;
         }
 
-        fallbackPtVoice ??= v;
+        fallbackLangVoice ??= v;
       }
     }
 
     if (isIos) {
-      // On iOS: If no high-quality Siri/Enhanced voice was identified in getVoices,
-      // return null so we don't force a super-compact robotic fallback.
-      // Leaving voice unset lets iOS speak with the system-selected voice (Siri Voz 2).
       return bestPlatformVoice ?? bestMaleVoice;
     }
 
-    return bestPlatformVoice ?? bestMaleVoice ?? fallbackPtVoice;
+    return bestPlatformVoice ?? bestMaleVoice ?? fallbackLangVoice;
   }
 
   /// Splits clean text into natural sentences for deterministic pause/resume.
@@ -331,21 +358,25 @@ class TtsNotifier extends StateNotifier<TtsState> {
   }
 
   /// Sanitizes AI response markdown for pleasant and natural speech reading.
-  static String sanitizeTextForSpeech(String rawText) {
+  static String sanitizeTextForSpeech(String rawText, {String summaryPrefix = 'Resumo'}) {
     var text = rawText;
 
     // 1. Remove all in-text bracket citations like [Ele é Ele... Divino Daimon, p. 266-267] or [1] or [Fonte: ...]
     text = text.replaceAll(RegExp(r'\[.*?\]'), '');
 
-    // 2. Announce "Resumo: " before the summary / recap blockquote
+    // 2. Announce localized summary label before the summary / recap blockquote
     text = text.replaceAllMapped(
       RegExp(r'(?:^|\n)>\s*(.*?)(?=\n\n|$)', dotAll: true),
       (match) {
         final content = match.group(1)?.trim() ?? '';
         if (content.isEmpty) return '';
-        if (!content.toLowerCase().startsWith('resumo') &&
-            !content.toLowerCase().startsWith('síntese')) {
-          return '\n\nResumo: $content\n\n';
+        final lower = content.toLowerCase();
+        if (!lower.startsWith('resumo') &&
+            !lower.startsWith('síntese') &&
+            !lower.startsWith('resumen') &&
+            !lower.startsWith('síntesis') &&
+            !lower.startsWith('summary')) {
+          return '\n\n$summaryPrefix: $content\n\n';
         }
         return '\n\n$content\n\n';
       },
@@ -353,7 +384,7 @@ class TtsNotifier extends StateNotifier<TtsState> {
 
     text = text.replaceAll(
       RegExp(r'---\s*RECAP\s*---', caseSensitive: false),
-      '\n\nResumo: ',
+      '\n\n$summaryPrefix: ',
     );
     text = text.replaceAll(
       RegExp(
@@ -445,7 +476,11 @@ class TtsNotifier extends StateNotifier<TtsState> {
       } catch (_) {}
     }
 
-    final speechText = sanitizeTextForSpeech(rawContent);
+    final summaryPrefix = lookupCurrentLocalizations().ttsSummaryPrefix;
+    final speechText = sanitizeTextForSpeech(
+      rawContent,
+      summaryPrefix: summaryPrefix,
+    );
     if (speechText.isEmpty) return;
 
     _sentenceQueue = splitIntoSentences(speechText);

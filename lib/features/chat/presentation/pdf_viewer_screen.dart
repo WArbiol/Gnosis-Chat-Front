@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class PdfViewerScreen extends StatefulWidget {
   const PdfViewerScreen({
@@ -58,8 +59,8 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Não foi possível abrir o link do PDF.'),
+            SnackBar(
+              content: Text(context.l10n.pdfLinkOpenError),
               backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -130,7 +131,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao baixar o arquivo: $e'),
+            content: Text(context.l10n.pdfDownloadError(e.toString())),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -209,7 +210,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
                 HapticFeedback.heavyImpact();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Falha ao abrir PDF: ${details.description}'),
+                    content: Text(context.l10n.pdfOpenFailed(details.description)),
                     backgroundColor: AppColors.error,
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -221,18 +222,18 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
             if (!_isDocumentLoaded)
               Container(
                 color: AppColors.background,
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(
+                      const CircularProgressIndicator(
                         valueColor: AlwaysStoppedAnimation<Color>(AppColors.accent),
                         strokeWidth: 3,
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Text(
-                        'Carregando páginas...',
-                        style: TextStyle(
+                        context.l10n.pdfLoadingPages,
+                        style: const TextStyle(
                           color: AppColors.onSurfaceVariant,
                           fontSize: 14,
                           letterSpacing: 0.2,
@@ -264,9 +265,9 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
                       children: [
                         const Icon(Icons.downloading_rounded, color: AppColors.accent, size: 48),
                         const SizedBox(height: 16),
-                        const Text(
-                          'Baixando PDF completo...',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.pdfDownloadingFull,
+                          style: const TextStyle(
                             color: AppColors.onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -334,7 +335,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
                         InkWell(
                           onTap: () => _showPageJumpDialog(context),
                           child: Text(
-                            'Pág. $_currentPage / $_totalPages',
+                            context.l10n.pdfPageIndicator(_currentPage, _totalPages),
                             style: const TextStyle(
                               color: AppColors.accentLight,
                               fontSize: 14,
@@ -374,9 +375,9 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: AppColors.accent.withValues(alpha: 0.2), width: 0.5),
         ),
-        title: const Text(
-          'Ir para a Página',
-          style: TextStyle(color: AppColors.onSurface, fontWeight: FontWeight.bold),
+        title: Text(
+          context.l10n.pdfGoToPageTitle,
+          style: const TextStyle(color: AppColors.onSurface, fontWeight: FontWeight.bold),
         ),
         content: TextField(
           controller: jumpController,
@@ -385,7 +386,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
           style: const TextStyle(color: AppColors.onSurface),
           cursorColor: AppColors.accent,
           decoration: InputDecoration(
-            hintText: 'Digite o número (1 a $_totalPages)',
+            hintText: context.l10n.pdfGoToPageHint(_totalPages),
             hintStyle: const TextStyle(color: AppColors.onSurfaceVariant),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: AppColors.onSurfaceVariant.withValues(alpha: 0.3)),
@@ -398,7 +399,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar', style: TextStyle(color: AppColors.onSurfaceVariant)),
+            child: Text(context.l10n.cancel, style: const TextStyle(color: AppColors.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -414,7 +415,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
               foregroundColor: AppColors.background,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Ir', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(context.l10n.go, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:gnosis_chat/features/chat/domain/conversation_entity.dart';
 import 'package:gnosis_chat/features/chat/domain/message_entity.dart';
 import 'package:http/http.dart' as http;
@@ -87,6 +89,8 @@ class ConversationRemoteSource {
     final request = http.Request('POST', url);
     request.headers['Accept'] = 'text/event-stream';
     request.headers['Content-Type'] = 'application/json';
+    request.headers['Accept-Language'] =
+        resolveCurrentEffectiveLocale().languageCode;
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
@@ -102,12 +106,13 @@ class ConversationRemoteSource {
     _activeStreamingClient = client;
 
     try {
+      final l10n = lookupCurrentLocalizations();
       final response = await client.send(request).timeout(
         const Duration(seconds: 40),
         onTimeout: () {
           throw DioException(
             requestOptions: RequestOptions(path: url.toString()),
-            message: 'O servidor demorou para responder. Por favor, tente novamente.',
+            message: l10n.serverTimeoutError,
           );
         },
       );
@@ -115,7 +120,7 @@ class ConversationRemoteSource {
       if (response.statusCode != 200) {
         throw DioException(
           requestOptions: RequestOptions(path: url.toString()),
-          message: 'Falha ao se conectar com o servidor (Status: ${response.statusCode}).',
+          message: l10n.serverConnectStatusError(response.statusCode),
         );
       }
 
@@ -168,9 +173,15 @@ class ConversationRemoteSource {
           finalData = jsonDecode(dataContent) as Map<String, dynamic>;
         } else if (eventType == 'error' && dataContent != null) {
           final errJson = jsonDecode(dataContent) as Map<String, dynamic>;
+          final errCode = errJson['code'] as String?;
+          final errMsg = switch (errCode) {
+            'PAYMENT_REQUIRED' => 'PAYMENT_REQUIRED: ${errJson['message'] ?? l10n.freeLimitMessage}',
+            'AI_OVERLOADED' => l10n.aiOverloadedError,
+            _ => errJson['message'] as String? ?? l10n.agentProcessingError,
+          };
           throw DioException(
             requestOptions: RequestOptions(path: 'chat/ask'),
-            message: errJson['message'] ?? 'Erro no processamento do agente',
+            message: errMsg,
           );
         }
       }
@@ -179,7 +190,7 @@ class ConversationRemoteSource {
     if (finalData == null) {
       throw DioException(
         requestOptions: RequestOptions(path: 'chat/ask'),
-        message: 'Resposta final do agente não encontrada no stream.',
+        message: l10n.agentStreamIncompleteError,
       );
     }
 

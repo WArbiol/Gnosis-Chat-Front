@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/glass_filter_sheet.dart';
@@ -177,7 +178,7 @@ class _GlassInputBarState extends ConsumerState<GlassInputBar> {
                     letterSpacing: -0.1,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Pergunte à Gnosis...',
+                    hintText: context.l10n.askGnosisPlaceholder,
                     hintStyle: TextStyle(
                       color: AppColors.onSurfaceVariant.withValues(
                         alpha: 0.65,
@@ -279,8 +280,8 @@ class _GlassInputBarState extends ConsumerState<GlassInputBar> {
 
     if (hasSecondChamberAccess && activeFilters.chamberLevels.length == 1) {
       final label = activeFilters.chamberLevels.first == 1
-          ? '1ª Câmara'
-          : '2ª Câmara';
+          ? context.l10n.firstChamber
+          : context.l10n.secondChamber;
       chips.add(
         _buildFilterChip(label, () {
           ref.read(activeFiltersProvider.notifier).state = activeFilters

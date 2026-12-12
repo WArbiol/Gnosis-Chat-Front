@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gnosis_chat/features/subscription/domain/plan_entity.dart';
 import 'package:gnosis_chat/features/subscription/presentation/widgets/subscription_change_dialog.dart';
 import 'package:gnosis_chat/features/subscription/presentation/widgets/subscription_success_dialog.dart';
+import '../helpers/l10n_test_helper.dart';
 
 void main() {
   group('Subscription Dialogs Tests', () {
@@ -10,7 +11,8 @@ void main() {
       bool? result;
 
       await tester.pumpWidget(
-        MaterialApp(
+        buildLocalizedTestApp(
+          locale: const Locale('pt'),
           home: Builder(
             builder: (context) {
               return Scaffold(
@@ -35,8 +37,8 @@ void main() {
 
       // Check contents
       expect(find.text('Fazer Upgrade para Premium?'), findsOneWidget);
-      expect(find.text('R\$ 29,90/mês'), findsOneWidget);
-      expect(find.text('1.000 perguntas/mês'), findsOneWidget);
+      expect(find.text('R\$ 29.90/mês'), findsOneWidget);
+      expect(find.text('1000 perguntas/mês'), findsOneWidget);
       expect(find.text('Confirmar Upgrade'), findsOneWidget);
       expect(find.text('Voltar'), findsOneWidget);
 
@@ -51,7 +53,8 @@ void main() {
       bool? result;
 
       await tester.pumpWidget(
-        MaterialApp(
+        buildLocalizedTestApp(
+          locale: const Locale('pt'),
           home: Builder(
             builder: (context) {
               return Scaffold(
@@ -76,7 +79,7 @@ void main() {
 
       // Check contents
       expect(find.text('Alterar para Plano Básico?'), findsOneWidget);
-      expect(find.text('R\$ 9,90/mês'), findsOneWidget);
+      expect(find.text('R\$ 9.90/mês'), findsOneWidget);
       expect(find.text('100 perguntas/mês'), findsOneWidget);
       expect(find.text('Confirmar Alteração'), findsOneWidget);
 
@@ -89,7 +92,8 @@ void main() {
 
     testWidgets('SubscriptionSuccessDialog renders basic and premium success states', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        buildLocalizedTestApp(
+          locale: const Locale('pt'),
           home: Builder(
             builder: (context) {
               return Scaffold(

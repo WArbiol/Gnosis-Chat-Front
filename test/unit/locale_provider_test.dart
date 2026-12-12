@@ -187,4 +187,52 @@ void main() {
     expect(container.read(localeProvider).languageCode, 'en');
     expect(cache.stored, 'en');
   });
+
+  testWidgets('LanguageSelector profile tile opens picker dialog and updates locale', (
+    tester,
+  ) async {
+    final cache = _InMemoryLocaleCache()..stored = 'en';
+    final container = ProviderContainer(
+      overrides: [
+        localeCacheProvider.overrideWithValue(cache),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: Consumer(
+          builder: (context, ref, _) {
+            final localeState = ref.watch(localeProvider);
+            return MaterialApp(
+              locale: localeState.effectiveLocale,
+              supportedLocales: kSupportedAppLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const Scaffold(
+                body: Center(child: LanguageSelector()),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Português'), findsOneWidget);
+    expect(find.text('Español'), findsOneWidget);
+
+    await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(localeProvider).languageCode, 'es');
+    expect(cache.stored, 'es');
+    expect(find.text('Idioma'), findsOneWidget);
+    expect(find.text('Español'), findsOneWidget);
+  });
 }

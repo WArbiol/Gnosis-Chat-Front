@@ -56,3 +56,16 @@ app.*.map.json
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Secrets, signing keys & credentials
+*.p8
+*.p12
+*.pem
+*.key
+*.jks
+*.keystore
+AuthKey_*.p8
+key.properties
+*credentials*.json
+*service_account*.json
+client_secret*.json

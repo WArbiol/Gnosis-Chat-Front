@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 
 enum FilterTab { books, authors }
@@ -60,12 +61,12 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
     });
   }
 
-  Widget _buildTabButton(String label, bool isSelected, {required int count}) {
+  Widget _buildTabButton(FilterTab tab, String label, bool isSelected, {required int count}) {
     final countLabel = count > 0 ? ' ($count)' : '';
     return GestureDetector(
       onTap: () {
         setState(() {
-          _currentTab = label == 'Obras' ? FilterTab.books : FilterTab.authors;
+          _currentTab = tab;
         });
         HapticFeedback.lightImpact();
       },
@@ -231,9 +232,9 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Filtros de Pesquisa',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.searchFiltersTitle,
+                    style: const TextStyle(
                       color: AppColors.onSurface,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -242,9 +243,9 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                   ),
                   TextButton(
                     onPressed: _clear,
-                    child: const Text(
-                      'Limpar',
-                      style: TextStyle(color: AppColors.error),
+                    child: Text(
+                      context.l10n.clear,
+                      style: const TextStyle(color: AppColors.error),
                     ),
                   ),
                 ],
@@ -256,7 +257,7 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                 controller: _searchController,
                 style: const TextStyle(color: AppColors.onSurface, fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: 'Filtrar por obra ou autor...',
+                  hintText: context.l10n.filterSearchHint,
                   hintStyle: TextStyle(color: AppColors.onSurfaceVariant.withValues(alpha: 0.5)),
                   prefixIcon: const Icon(Icons.search, color: AppColors.onSurfaceVariant, size: 20),
                   filled: true,
@@ -278,11 +279,11 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildTabButton('Obras', _currentTab == FilterTab.books, count: _selectedBooks.length),
+                    child: _buildTabButton(FilterTab.books, context.l10n.filterTabBooks, _currentTab == FilterTab.books, count: _selectedBooks.length),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _buildTabButton('Autores', _currentTab == FilterTab.authors, count: _selectedAuthors.length),
+                    child: _buildTabButton(FilterTab.authors, context.l10n.filterTabAuthors, _currentTab == FilterTab.authors, count: _selectedAuthors.length),
                   ),
                 ],
               ),
@@ -406,12 +407,12 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                                     );
                                   }),
                                 ] else
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 32),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 32),
                                     child: Center(
                                       child: Text(
-                                        'Nenhuma obra encontrada.',
-                                        style: TextStyle(color: AppColors.onSurfaceVariant),
+                                        context.l10n.noBooksFound,
+                                        style: const TextStyle(color: AppColors.onSurfaceVariant),
                                       ),
                                     ),
                                   ),
@@ -437,12 +438,12 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                                     );
                                   }),
                                 ] else
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 32),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 32),
                                     child: Center(
                                       child: Text(
-                                        'Nenhum autor encontrado.',
-                                        style: TextStyle(color: AppColors.onSurfaceVariant),
+                                        context.l10n.noAuthorsFound,
+                                        style: const TextStyle(color: AppColors.onSurfaceVariant),
                                       ),
                                     ),
                                   ),
@@ -459,7 +460,7 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                         error: (err, _) => Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(
-                            'Erro ao carregar catálogo: $err',
+                            context.l10n.catalogLoadError(err.toString()),
                             style: const TextStyle(color: AppColors.error),
                           ),
                         ),
@@ -469,6 +470,7 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                 ),
               ),
               const SizedBox(height: 16),
+
 
               // Apply button
               SizedBox(
@@ -483,9 +485,9 @@ class _GlassFilterSheetState extends ConsumerState<GlassFilterSheet> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
-                    'Aplicar Filtros',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  child: Text(
+                    context.l10n.applyFilters,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                   ),
                 ),
               ),

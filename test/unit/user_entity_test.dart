@@ -16,6 +16,18 @@ void main() {
       expect(user.subscriptionStatus, equals('free'));
       expect(user.subscriptionProvider, isNull);
       expect(user.currentPeriodEnd, isNull);
+      expect(user.preferredLocale, isNull);
+    });
+
+    test('deserialization from Supabase JSON with preferred_locale', () {
+      final json = {
+        'id': 'usr-es-1',
+        'email': 'es@gnosischat.com',
+        'preferred_locale': 'es',
+      };
+      final user = UserEntity.fromJson(json);
+      expect(user.preferredLocale, equals('es'));
+      expect(user.toJson()['preferred_locale'], equals('es'));
     });
 
     test('deserialization from Supabase JSON with active Stripe subscription', () {

@@ -1,0 +1,416 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ask Gnosis",
+  "languageLabel": "Language",
+  "languageAuto": "Automatic",
+  "languagePortuguese": "Português",
+  "languageSpanish": "Español",
+  "languageEnglish": "English",
+
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "delete": "Delete",
+  "close": "Close",
+  "back": "Back",
+  "gotIt": "Got it",
+  "tryAgain": "Try Again",
+  "go": "Go",
+  "options": "Options",
+  "clear": "Clear",
+  "enterAction": "Enter",
+  "userDefaultName": "User",
+  "profileTooltip": "Profile",
+  "firstChamber": "1st Chamber",
+  "secondChamber": "2nd Chamber",
+  "firstChamberBadge": "⚜️ 1st Chamber",
+  "secondChamberBadge": "⚜️ 2nd Chamber",
+
+  "loginSubtitle": "Sacred knowledge revealed.",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithFacebook": "Continue with Facebook",
+  "continueWithApple": "Continue with Apple",
+  "legalAgreementPrefix": "By continuing, you agree to the ",
+  "termsOfUseTitle": "Terms of Use",
+  "legalAgreementAnd": " and the ",
+  "privacyPolicyTitle": "Privacy Policy",
+  "authLoginFailed": "Failed to start login with {provider}",
+  "@authLoginFailed": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "authNotAuthenticated": "User not authenticated.",
+  "authConnectionError": "Connection error. Please try again later.",
+
+  "askGnosisPlaceholder": "Ask Gnosis...",
+  "emptyStateSubtitle": "Sacred knowledge at your fingertips",
+  "questionLimitTitle": "Question Limit",
+  "limitReachedTitle": "Limit reached",
+  "freeLimitMessage": "You have reached the 3-question limit on the Free plan. Upgrade to keep exploring gnostic wisdom freely.",
+  "viewPlans": "View Plans",
+  "upgradeCta": "✨ Upgrade",
+  "serverConnectionFailed": "Failed to connect to the server. Please check if the API is online.",
+  "serverTimeoutError": "The server took too long to respond. Please try again.",
+  "serverConnectStatusError": "Failed to connect to the server (Status: {statusCode}).",
+  "@serverConnectStatusError": {
+    "placeholders": {
+      "statusCode": { "type": "int" }
+    }
+  },
+  "agentProcessingError": "An error occurred while processing your question.",
+  "agentStreamIncompleteError": "Final response was not received from the stream. Please try again.",
+  "aiOverloadedError": "Our AI servers are experiencing temporary high demand. Please try sending your question again in a few moments.",
+  "suggestionsLabel": "Suggestions:",
+
+  "agentStatusOrchestrator": "Understanding purpose and scope...",
+  "agentStatusResearcher": "Searching the teachings in the Gnosis library...",
+  "agentStatusCritique": "Evaluating the relevance of found passages...",
+  "agentStatusWriter": "Writing a clear and grounded answer...",
+  "agentStatusWriterSlow": "Consulting the works and writing with rigor...",
+  "agentStatusJudge": "Verifying citation accuracy and fidelity...",
+  "agentStatusRecap": "Synthesizing the learning journey...",
+  "agentStatusDirectResponse": "Preparing a direct answer...",
+  "agentStatusAskUser": "Waiting for your clarification...",
+  "agentStatusProcessing": "Processing...",
+
+  "conversationsTitle": "Conversations",
+  "searchConversationsHint": "Search conversations...",
+  "newConversation": "New conversation",
+  "conversationDefault": "Conversation",
+  "deleteConversationTitle": "Delete conversation?",
+  "deleteConversationBody": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+  "@deleteConversationBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "renameConversationTitle": "Rename conversation",
+  "renameAction": "Rename",
+  "newTitleHint": "New title",
+  "pinToTop": "Pin to top",
+  "unpinFromTop": "Unpin from top",
+  "unpinAction": "Unpin",
+  "deleteConversationAction": "Delete conversation",
+  "pinnedPrefix": "Pinned • ",
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "timeHoursAgo": "{count}h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "timeDaysAgo": "{count}d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "loadingConversations": "Loading conversations...",
+  "noSearchResults": "No results",
+  "noConversationsYet": "No conversations yet",
+
+  "planBadgeFree": "Free Plan",
+  "planBadgeBasic": "✨ Basic Plan",
+  "planBadgePremium": "👑 Premium Plan",
+  "manageSubscription": "Manage Subscription",
+  "managePlan": "Manage Plan",
+  "accessSecondChamber": "Access 2nd Chamber content",
+  "restrictToFirstChamber": "Restrict access to 1st Chamber",
+  "signOut": "Sign Out",
+  "deleteAccountLink": "Delete account",
+  "logoutHeader": "END SESSION",
+  "logoutTitle": "Sign out of your account?",
+  "logoutDescription": "You can sign back in at any time to access your history and saved conversations.",
+  "secondChamberHeader": "2ND CHAMBER ACCESS",
+  "restrictAccessTitle": "Restrict access?",
+  "restrictAccessDescription": "You will no longer see exclusive 2nd Chamber content. You can request access again at any time.",
+  "restrictAction": "Restrict",
+  "restrictedToFirstChamberNotice": "Access restricted to 1st Chamber.",
+
+  "secondChamberGatesTitle": "Gates of the 2nd Chamber",
+  "secondChamberPrompt": "What is the entrance passcode?",
+  "secondChamberHint": "Entrance passcode...",
+  "secondChamberEmptyError": "Please enter the entrance passcode",
+  "secondChamberInvalidError": "Incorrect passcode. Please try again.",
+  "secondChamberWelcomeTitle": "Welcome to the 2nd Chamber",
+  "accessGrantedSubtitle": "ACCESS GRANTED",
+  "startStudying": "Start Studying",
+
+  "deleteAccountTitle": "Permanently delete account?",
+  "deleteAccountDescription": "This action is irreversible. All your encrypted conversations and question history will be permanently deleted from our servers.",
+  "deleteAccountStripeWarning": "Your active paid subscription will be canceled automatically.",
+  "deleteAccountStoreWarning": "You have an app store subscription. Remember to cancel it in your device Settings to avoid future charges.",
+  "manageInAppStore": "Manage in App Store",
+  "manageInPlayStore": "Manage in Play Store",
+  "cancelAndKeepAccount": "Cancel and Keep My Account",
+  "deleteAccountPermanentlyAction": "Delete account permanently",
+  "deleteAccountSuccess": "Your account has been successfully deleted.",
+  "deleteAccountError": "Error deleting account: {error}",
+  "@deleteAccountError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "searchFiltersTitle": "Search Filters",
+  "filterSearchHint": "Filter by book or author...",
+  "filterTabBooks": "Books",
+  "filterTabAuthors": "Authors",
+  "noBooksFound": "No books found.",
+  "noAuthorsFound": "No authors found.",
+  "catalogLoadError": "Error loading catalog: {error}",
+  "@catalogLoadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "chamberFilterLabel": "Chamber",
+  "applyFilters": "Apply Filters",
+
+  "citationPageLabel": "Page {page}",
+  "@citationPageLabel": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
+  "snippetUnavailable": "Excerpt unavailable.",
+  "openAtPage": "Open at Page",
+  "copyExcerpt": "Copy Excerpt",
+  "excerptCopied": "Excerpt copied!",
+  "answerCopied": "Answer copied!",
+  "pdfLoadError": "Error loading PDF. Please try again.",
+  "pdfNotAvailable": "PDF not yet available for this book.",
+  "unexpectedError": "Unexpected error: {error}",
+  "@unexpectedError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "ttsListenTooltip": "Listen to response",
+  "ttsPauseTooltip": "Pause reading",
+  "ttsResumeTooltip": "Resume reading",
+  "ttsSummaryPrefix": "Summary",
+  "pdfGenerateError": "Error generating PDF: {error}",
+  "@pdfGenerateError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "pdfExportSubtitle": "Citation & Answer",
+  "pdfExportQuestionHeader": "QUESTION:",
+  "pdfExportSourcesHeader": "CITED SOURCES:",
+  "pdfExportPageAbbr": "p. {page}",
+  "@pdfExportPageAbbr": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
+  "pdfExportFileName": "gnosis_answer.pdf",
+  "pdfLinkOpenError": "Could not open the PDF link.",
+  "pdfDownloadError": "Error downloading file: {error}",
+  "@pdfDownloadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "pdfOpenFailed": "Failed to open PDF: {description}",
+  "@pdfOpenFailed": {
+    "placeholders": {
+      "description": { "type": "String" }
+    }
+  },
+  "pdfLoadingPages": "Loading pages...",
+  "pdfDownloadingFull": "Downloading full PDF...",
+  "pdfPageIndicator": "P. {current} / {total}",
+  "@pdfPageIndicator": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "pdfGoToPageTitle": "Go to Page",
+  "pdfGoToPageHint": "Enter page number (1 to {total})",
+  "@pdfGoToPageHint": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+
+  "linkOpenError": "Could not open the link.",
+  "linkOpenException": "Error opening link: {error}",
+  "@linkOpenException": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "storeComingSoon": "The {storeName} app will be available soon on official stores!",
+  "@storeComingSoon": {
+    "placeholders": {
+      "storeName": { "type": "String" }
+    }
+  },
+  "aboutMapTitle": "A Map to the Invisible",
+  "aboutMapBody": "Gnosis is neither blind belief nor abstract theory: it is the living key to self-knowledge. Guarded by the great civilizations — from Egypt and Greece to the East and the Mayans — it reveals the mysteries of the cosmos and answers the most fascinating question of all: who you truly are.",
+  "aboutFourKeysTitle": "The Four Keys of Wisdom",
+  "aboutPillarScienceTitle": "Science",
+  "aboutPillarScienceDesc": "The laboratory of the mind and the hidden laws of nature.",
+  "aboutPillarArtTitle": "Art",
+  "aboutPillarArtDesc": "The sacred beauty of ancient mysteries and the soul.",
+  "aboutPillarPhilosophyTitle": "Philosophy",
+  "aboutPillarPhilosophyDesc": "Real answers to: \"Who am I?\" and \"Where am I going?\".",
+  "aboutPillarReligionTitle": "Religion",
+  "aboutPillarReligionDesc": "The Religare of the heart with the Divine Spark.",
+  "aboutActionHook": "Ask a question about dreams, symbols, or spirituality and discover what Gnosis has to reveal.",
+  "aboutPortalTitle": "Explore the Gnosis Brasil Portal",
+  "aboutPortalSubtitle": "Courses, library, and free practices • gnosisbrasil.com",
+
+  "planNameFree": "Free",
+  "planNameBasic": "Basic",
+  "planNamePremium": "Premium",
+  "planFullBasic": "Basic Plan",
+  "planFullPremium": "Premium Plan",
+  "chooseYourPlan": "Choose Your Plan",
+  "subscriptionReactivated": "Subscription reactivated successfully! 🚀",
+  "subscriptionReactivateError": "Error reactivating: {error}",
+  "@subscriptionReactivateError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "genericError": "Error: {error}",
+  "@genericError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "portalOpenError": "Error opening portal: {error}",
+  "@portalOpenError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "manageBillingLink": "Manage cards, billing, or cancel",
+  "subscriptionAppleMismatch": "Your subscription is managed by Apple. Go to your iPhone Settings to modify it.",
+  "subscriptionGoogleMismatch": "Your subscription is managed by Google. Go to the Play Store to modify it.",
+  "subscriptionStripeMismatch": "Your subscription is managed on the Web. Visit gnosischat.com in your browser to modify it.",
+  "subscriptionManagementTitle": "Subscription Management",
+  "statusCanceled": "Canceled",
+  "statusCurrent": "Current",
+  "priceFree": "Free",
+  "pricePerMonth": "R$ {price}/mo",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "questionsPerWeek": "{count} questions/week",
+  "@questionsPerWeek": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "questionsPerMonth": "{count} questions/month",
+  "@questionsPerMonth": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reactivateSubscription": "Reactivate Subscription",
+  "currentPlanButton": "Current Plan",
+  "selectPlanButton": "Select {planName}",
+  "@selectPlanButton": {
+    "placeholders": {
+      "planName": { "type": "String" }
+    }
+  },
+  "endOfPeriodFallback": "the end of the period",
+  "endOfPaidPeriodFallback": "the end of the paid period",
+  "subscriptionCanceledTitle": "Subscription Canceled",
+  "subscriptionExpiresOn": "Expires on {date}",
+  "@subscriptionExpiresOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "subscriptionCanceledBannerBody": "Your access to the {planName} remains 100% active. You can reactivate automatic renewal at any time.",
+  "@subscriptionCanceledBannerBody": {
+    "placeholders": {
+      "planName": { "type": "String" }
+    }
+  },
+  "cancelSubscriptionDialogTitle": "Cancel Subscription?",
+  "cancelSubscriptionKeepAccessPrefix": "You will keep ",
+  "cancelSubscriptionFullAccessTo": "full access to the {planName}",
+  "@cancelSubscriptionFullAccessTo": {
+    "placeholders": {
+      "planName": { "type": "String" }
+    }
+  },
+  "cancelSubscriptionUntil": " until:",
+  "cancelSubscriptionAfterDate": "After this date, your account will automatically return to the Free plan.",
+  "keepPlanButton": "Keep Plan",
+  "upgradeToPremiumTitle": "Upgrade to Premium?",
+  "switchToBasicTitle": "Switch to Basic Plan?",
+  "upgradeSubtitle": "ACCESS EXPANSION",
+  "downgradeSubtitle": "PLAN ADJUSTMENT",
+  "upgradeExplanation": "Your subscription will be updated to the Premium Plan. The new amount will be billed proportionally and your limit will increase immediately.",
+  "downgradeExplanation": "You are switching from Premium to the Basic Plan. Your new price will be R$ 9.90/mo and your question limit will be adjusted to 100 questions/month.",
+  "confirmUpgradeButton": "Confirm Upgrade",
+  "confirmChangeButton": "Confirm Change",
+  "newPriceLabel": "New Price:",
+  "questionLimitLabel": "Question Limit:",
+  "welcomeToPremiumTitle": "Welcome to Premium",
+  "premiumSuccessSubtitle": "THE MASTER'S PATH",
+  "premiumSuccessDesc": "You now have access to up to 1,000 questions/month and priority on the advanced model.",
+  "basicActivatedTitle": "Basic Plan Activated",
+  "basicSuccessSubtitle": "EXPANDED ACCESS",
+  "basicSuccessDesc": "You have just unlocked up to 100 questions/month to accelerate your studies and research.",
+  "enjoyPlanButton": "Enjoy Plan",
+  "checkoutEmptyUrlError": "Empty checkout URL returned by the server.",
+  "checkoutLaunchError": "Could not open the payment link.",
+  "portalEmptyUrlError": "Empty portal URL returned by the server.",
+  "portalLaunchError": "Could not open the management portal.",
+
+  "termsBadge": "TERMS & CONDITIONS",
+  "termsLastUpdated": "Last updated: August 15, 2026",
+  "termsSec1Title": "Acceptance of Terms",
+  "termsSec1Content": "By accessing, registering, or using Gnosis Chat (\"app\" or \"service\"), you declare that you have read, understood, and expressly agree to these Terms of Use and our Privacy Policy. If you do not agree with any provision, please discontinue use of the service immediately.",
+  "termsSec2Title": "Description of Services and Nature of AI",
+  "termsSec2Content": "Gnosis Chat is a digital platform designed for theological research, philosophical study, and knowledge retrieval assisted by generative Artificial Intelligence and semantic search across gnostic literary collections.\n\n• Educational Nature: The answers provided are intended exclusively for study, reflection, and cultural/philosophical research.\n• Technology Limitations: Although our engine relies on rigorous grounding in book citations, AI models may occasionally produce imprecise interpretations. Answers do not constitute medical, psychological, legal, or financial advice.",
+  "termsSec3Title": "Plans, Payments, and Automatic Renewal",
+  "termsSec3Content": "Gnosis Chat offers the following access plans:\n\n• Free Plan: Complimentary quota of 3 questions.\n• Basic Plan (R$ 9.90/month): Monthly quota of 100 questions with exact page citations.\n• Premium Plan (R$ 29.90/month): Monthly quota of 1,000 questions and advanced features.\n\nRecurring Renewal: Paid subscriptions renew automatically at the end of each monthly cycle unless canceled by the user before the renewal date.\n\nHassle-Free Cancellation: You can cancel automatic renewal at any time inside the app. Upon cancellation, your plan and contracted benefits remain 100% active and available until the end of the current paid cycle.\n\nEasy Reactivation: You can reactivate subscription renewal in one click before the end of the contracted period.",
+  "termsSec4Title": "Acceptable User Conduct",
+  "termsSec4Content": "When using Gnosis Chat, you agree to:\n\n• Not use the service for unlawful, abusive, or defamatory purposes, or in ways that infringe third-party rights.\n• Not attempt to bypass quota limits, inject malicious code, overload infrastructure with denial-of-service (DDoS) attacks, or reverse-engineer the application.\n• Maintain the security and confidentiality of your access credentials.",
+  "termsSec5Title": "Intellectual Property",
+  "termsSec5Content": "All rights over the Gnosis Chat brand, visual interfaces, logos, source code, orchestration algorithms, and software architecture are the exclusive property of its developers and are protected by intellectual property and copyright laws.",
+  "termsSec6Title": "Termination and Account Deletion",
+  "termsSec6Content": "• Voluntary Deletion: You may permanently delete your account at any time directly inside the app via the Profile menu (\"Delete account\"). Upon confirmation, your entire encrypted conversation history and account data will be irreversibly erased from our servers.\n\n• Subscriptions and Billing: When deleting your account, any active Web subscription (Stripe) is canceled automatically. For subscriptions made through app stores (Apple App Store / Google Play Store), you must cancel renewal in your device Settings in accordance with platform guidelines.\n\n• Suspension for Violation: We reserve the right to suspend or terminate access for users who violate these Terms or attempt to defraud payment, quota, or security systems.",
+  "termsSec7Title": "Governing Law and Contact",
+  "termsSec7Content": "These Terms are governed by the laws of the Federative Republic of Brazil. For questions, notices, or support regarding these Terms, please contact:\n\n📧 suporte.gnosischat@gmail.com\n🌐 https://gnosischat.com",
+  "termsFooter": "Gnosis Chat — Sacred Knowledge Revealed.",
+
+  "privacyBadge": "LEGAL DOCUMENT",
+  "privacyLastUpdated": "Last updated: August 15, 2026",
+  "privacySec1Title": "Commitment to Privacy",
+  "privacySec1Content": "Gnosis Chat (\"we\", \"our\", or \"app\") respects user privacy and is firmly committed to protecting collected personal data. This Privacy Policy describes how we collect, use, store, and safeguard your information in compliance with Brazil's General Data Protection Law (LGPD - Law No. 13.709/2018), the General Data Protection Regulation (GDPR), and Apple and Google privacy guidelines.",
+  "privacySec2Title": "Information We Collect",
+  "privacySec2Content": "To deliver our theological study experience and AI orchestration, we collect the following categories of data:\n\n• Registration and Authentication Data: Email address, display name, and profile photo provided via social login (Google, Apple, or Facebook).\n• Messages and Queries: Questions submitted to the chat and answers generated by the assistant.\n• Billing Data: Subscription status and customer identifier at the payment processor (Stripe or Apple/Google In-App Purchase). Note: We DO NOT store credit card details on our servers.\n• Basic Technical Data: Access logs (IP, device type, and app version) strictly for security, troubleshooting, and fraud prevention.",
+  "privacySec3Title": "Encryption and Data Protection",
+  "privacySec3Content": "We adopt advanced security practices to keep your conversations confidential:\n\n• Encryption at Rest: All messages stored in the database are encrypted with AES-256 derived from the user's unique identity.\n• Encryption in Transit: All communications between the app and our servers use HTTPS with mandatory TLS 1.3.\n• Access Isolation (RLS): Row Level Security policies ensure no user can access another user's history.",
+  "privacySec4Title": "Purpose of Data Processing",
+  "privacySec4Content": "Your data is used exclusively to:\n\n1. Authenticate your account and enable cross-device access.\n2. Process your AI queries across the gnostic bibliographic library.\n3. Manage your subscription, question quotas, and renewals.\n4. Provide technical support and respond to legitimate data-subject requests.",
+  "privacySec5Title": "No Sale of Personal Data",
+  "privacySec5Content": "We NEVER sell, rent, or trade your personal data to third parties for advertising or marketing purposes. Chat messages are not used to train public third-party AI models.",
+  "privacySec6Title": "Data Deletion and User Rights",
+  "privacySec6Content": "In compliance with LGPD (Law No. 13.709/2018), GDPR, and Apple Guidelines (Guideline 5.1.1(v)), you may delete your account and all associated data directly inside the app:\n\n• Direct In-App Deletion: Available in the Profile menu (\"Delete account\") with immediate effect and secure confirmation.\n• Irreversible Cascade Erasure: Upon confirmation, all your encrypted messages, conversations, profile records, and Supabase Auth credentials are permanently purged from our databases.\n• Financial Cancellation: Active Web subscriptions (Stripe) are automatically canceled upon deletion. Subscriptions made via the App Store or Google Play must be managed in device Settings as required by those platforms.",
+  "privacySec7Title": "Contact Channel and Data Protection Officer (DPO)",
+  "privacySec7Content": "If you have questions about this policy, wish to exercise your data-subject rights, or need support regarding your privacy, contact our Data Protection Officer by email:\n\n📧 suporte.gnosischat@gmail.com\n🌐 https://gnosischat.com",
+  "privacyFooter": "Gnosis Chat — Sacred Knowledge with Privacy and Respect."
+}

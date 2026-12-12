@@ -34,6 +34,8 @@ mixin _$UserEntity {
   String? get subscriptionProvider => throw _privateConstructorUsedError;
   @JsonKey(name: 'current_period_end')
   String? get currentPeriodEnd => throw _privateConstructorUsedError;
+  @JsonKey(name: 'preferred_locale')
+  String? get preferredLocale => throw _privateConstructorUsedError;
 
   /// Serializes this UserEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -61,6 +63,7 @@ abstract class $UserEntityCopyWith<$Res> {
     @JsonKey(name: 'subscription_status') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,
     @JsonKey(name: 'current_period_end') String? currentPeriodEnd,
+    @JsonKey(name: 'preferred_locale') String? preferredLocale,
   });
 }
 
@@ -87,6 +90,7 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
     Object? subscriptionStatus = null,
     Object? subscriptionProvider = freezed,
     Object? currentPeriodEnd = freezed,
+    Object? preferredLocale = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -122,6 +126,10 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
                 ? _value.currentPeriodEnd
                 : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
                       as String?,
+            preferredLocale: freezed == preferredLocale
+                ? _value.preferredLocale
+                : preferredLocale // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -146,6 +154,7 @@ abstract class _$$UserEntityImplCopyWith<$Res>
     @JsonKey(name: 'subscription_status') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,
     @JsonKey(name: 'current_period_end') String? currentPeriodEnd,
+    @JsonKey(name: 'preferred_locale') String? preferredLocale,
   });
 }
 
@@ -171,6 +180,7 @@ class __$$UserEntityImplCopyWithImpl<$Res>
     Object? subscriptionStatus = null,
     Object? subscriptionProvider = freezed,
     Object? currentPeriodEnd = freezed,
+    Object? preferredLocale = freezed,
   }) {
     return _then(
       _$UserEntityImpl(
@@ -206,6 +216,10 @@ class __$$UserEntityImplCopyWithImpl<$Res>
             ? _value.currentPeriodEnd
             : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
                   as String?,
+        preferredLocale: freezed == preferredLocale
+            ? _value.preferredLocale
+            : preferredLocale // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -223,6 +237,7 @@ class _$UserEntityImpl implements _UserEntity {
     @JsonKey(name: 'subscription_status') this.subscriptionStatus = 'free',
     @JsonKey(name: 'subscription_provider') this.subscriptionProvider,
     @JsonKey(name: 'current_period_end') this.currentPeriodEnd,
+    @JsonKey(name: 'preferred_locale') this.preferredLocale,
   });
 
   factory _$UserEntityImpl.fromJson(Map<String, dynamic> json) =>
@@ -250,10 +265,13 @@ class _$UserEntityImpl implements _UserEntity {
   @override
   @JsonKey(name: 'current_period_end')
   final String? currentPeriodEnd;
+  @override
+  @JsonKey(name: 'preferred_locale')
+  final String? preferredLocale;
 
   @override
   String toString() {
-    return 'UserEntity(id: $id, email: $email, avatarUrl: $avatarUrl, plan: $plan, questionCount: $questionCount, subscriptionStatus: $subscriptionStatus, subscriptionProvider: $subscriptionProvider, currentPeriodEnd: $currentPeriodEnd)';
+    return 'UserEntity(id: $id, email: $email, avatarUrl: $avatarUrl, plan: $plan, questionCount: $questionCount, subscriptionStatus: $subscriptionStatus, subscriptionProvider: $subscriptionProvider, currentPeriodEnd: $currentPeriodEnd, preferredLocale: $preferredLocale)';
   }
 
   @override
@@ -273,7 +291,9 @@ class _$UserEntityImpl implements _UserEntity {
             (identical(other.subscriptionProvider, subscriptionProvider) ||
                 other.subscriptionProvider == subscriptionProvider) &&
             (identical(other.currentPeriodEnd, currentPeriodEnd) ||
-                other.currentPeriodEnd == currentPeriodEnd));
+                other.currentPeriodEnd == currentPeriodEnd) &&
+            (identical(other.preferredLocale, preferredLocale) ||
+                other.preferredLocale == preferredLocale));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -288,6 +308,7 @@ class _$UserEntityImpl implements _UserEntity {
     subscriptionStatus,
     subscriptionProvider,
     currentPeriodEnd,
+    preferredLocale,
   );
 
   /// Create a copy of UserEntity
@@ -314,6 +335,7 @@ abstract class _UserEntity implements UserEntity {
     @JsonKey(name: 'subscription_status') final String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') final String? subscriptionProvider,
     @JsonKey(name: 'current_period_end') final String? currentPeriodEnd,
+    @JsonKey(name: 'preferred_locale') final String? preferredLocale,
   }) = _$UserEntityImpl;
 
   factory _UserEntity.fromJson(Map<String, dynamic> json) =
@@ -340,6 +362,9 @@ abstract class _UserEntity implements UserEntity {
   @override
   @JsonKey(name: 'current_period_end')
   String? get currentPeriodEnd;
+  @override
+  @JsonKey(name: 'preferred_locale')
+  String? get preferredLocale;
 
   /// Create a copy of UserEntity
   /// with the given fields replaced by the non-null parameter values.

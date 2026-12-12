@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Attaches the JWT Bearer token to every outgoing request and handles
@@ -50,6 +51,8 @@ class AuthInterceptor extends Interceptor {
     }
 
     final token = session?.accessToken;
+    options.headers['Accept-Language'] =
+        resolveCurrentEffectiveLocale().languageCode;
 
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';

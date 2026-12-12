@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 
 class SuggestedQuestion {
   const SuggestedQuestion({
@@ -26,19 +27,39 @@ class SuggestedQuestion {
   final String author;
 }
 
+String suggestedQuestionsAssetForLocale(String languageCode) {
+  return switch (languageCode.toLowerCase()) {
+    'es' => 'assets/data/suggested_questions_c1_es.json',
+    'en' => 'assets/data/suggested_questions_c1_en.json',
+    _ => 'assets/data/suggested_questions_c1.json',
+  };
+}
+
 final suggestedQuestionsProvider =
     FutureProvider<List<SuggestedQuestion>>((ref) async {
-  try {
-    final jsonString = await rootBundle.loadString(
-      'assets/data/suggested_questions_c1.json',
-    );
+  final languageCode = ref.watch(localeProvider).languageCode;
+  final assetPath = suggestedQuestionsAssetForLocale(languageCode);
+
+  Future<List<SuggestedQuestion>> loadAsset(String path) async {
+    final jsonString = await rootBundle.loadString(path);
     final data = json.decode(jsonString) as Map<String, dynamic>;
     final list = data['questions'] as List<dynamic>? ?? [];
     return list
         .map((e) => SuggestedQuestion.fromJson(e as Map<String, dynamic>))
         .where((q) => q.question.isNotEmpty)
         .toList();
-  } catch (e) {
+  }
+
+  try {
+    return await loadAsset(assetPath);
+  } catch (_) {
+    if (assetPath != 'assets/data/suggested_questions_c1.json') {
+      try {
+        return await loadAsset('assets/data/suggested_questions_c1.json');
+      } catch (_) {
+        return const [];
+      }
+    }
     return const [];
   }
 });

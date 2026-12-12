@@ -1,6 +1,7 @@
 import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/data/auth_repository.dart';
 import 'package:gnosis_chat/features/auth/data/user_cache.dart';
 import 'package:gnosis_chat/features/auth/domain/social_provider.dart';
@@ -70,7 +71,7 @@ class AuthRemoteSource implements AuthRepository {
     );
 
     if (!success) {
-      throw Exception('Falha ao iniciar login com ${provider.name}');
+      throw Exception(lookupCurrentLocalizations().authLoginFailed(provider.name));
     }
 
     throw Exception('Redirecionando...');
@@ -134,6 +135,21 @@ class AuthRemoteSource implements AuthRepository {
         avatarUrl: meta?['avatar_url'] ?? meta?['picture'],
       );
     }
+  }
+
+  @override
+  Future<UserEntity> updateProfile({
+    String? preferredLocale,
+    bool updatePreferredLocale = false,
+  }) async {
+    final data = <String, dynamic>{};
+    if (updatePreferredLocale) {
+      data['preferred_locale'] = preferredLocale;
+    }
+    final response = await _dio.patch('auth/me', data: data);
+    final updatedUser = UserEntity.fromJson(response.data);
+    await _userCache.saveUser(updatedUser);
+    return updatedUser;
   }
 
   @override

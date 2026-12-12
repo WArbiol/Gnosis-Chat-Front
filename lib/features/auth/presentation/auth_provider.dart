@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:gnosis_chat/features/auth/data/auth_remote_source.dart';
 import 'package:gnosis_chat/features/auth/data/auth_repository.dart';
 import 'package:gnosis_chat/features/auth/data/user_cache.dart';
@@ -151,6 +152,9 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
         debugPrint('AUTH: Profile obtained. Plan: ${user.plan}, Avatar: ${user.avatarUrl}');
         RevenueCatService.logIn(user.id);
         state = app.AuthState.authenticated(user);
+        unawaited(
+          _ref.read(localeProvider.notifier).syncFromAccount(user.preferredLocale),
+        );
       } else {
         debugPrint('AUTH: Fetch skipped (user null or unmounted)');
       }
@@ -218,6 +222,9 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
       final user = await _repo.signInWithProvider(provider);
       debugPrint('AUTH: Social Login Succeeded.');
       state = app.AuthState.authenticated(user);
+      unawaited(
+        _ref.read(localeProvider.notifier).syncFromAccount(user.preferredLocale),
+      );
     } catch (e) {
       if (e.toString().contains('CANCELLED') ||
           e.toString().contains('popup_closed') ||
@@ -269,5 +276,24 @@ class AuthNotifier extends StateNotifier<app.AuthState> {
     _ref.read(conversationProvider.notifier).clearAll();
     await RevenueCatService.logOut();
     state = const app.AuthState.unauthenticated();
+  }
+
+  Future<void> updatePreferredLocale(String? preferredLocale) async {
+    await state.maybeWhen(
+      authenticated: (user) async {
+        try {
+          final updatedUser = await _repo.updateProfile(
+            preferredLocale: preferredLocale,
+            updatePreferredLocale: true,
+          );
+          if (mounted) {
+            state = app.AuthState.authenticated(updatedUser);
+          }
+        } catch (e) {
+          debugPrint('AUTH: Error updating preferred_locale: $e');
+        }
+      },
+      orElse: () async {},
+    );
   }
 }

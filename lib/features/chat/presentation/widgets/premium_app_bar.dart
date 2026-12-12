@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/domain/user_entity.dart';
 import 'package:gnosis_chat/shared/widgets/gnosis_liquid_glass.dart';
 import 'package:gnosis_chat/shared/widgets/user_avatar.dart';
@@ -118,7 +119,7 @@ class PremiumAppBar extends StatelessWidget {
                 fontSize: 14,
                 borderWidth: 1.5,
               ),
-              tooltip: 'Perfil',
+              tooltip: context.l10n.profileTooltip,
               style: IconButton.styleFrom(
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(44, 44),

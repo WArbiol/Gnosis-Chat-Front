@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/subscription/domain/plan_entity.dart';
 import 'package:gnosis_chat/features/subscription/presentation/subscription_provider.dart';
@@ -53,8 +54,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
       await ref.read(subscriptionProvider.notifier).reactivateSubscription();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Assinatura reativada com sucesso! 🚀'),
+          SnackBar(
+            content: Text(context.l10n.subscriptionReactivated),
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.primary,
           ),
@@ -64,7 +65,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao reativar: $e'),
+            content: Text(context.l10n.subscriptionReactivateError(e.toString())),
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.flame,
           ),
@@ -94,7 +95,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erro: $e'),
+              content: Text(context.l10n.genericError(e.toString())),
               behavior: SnackBarBehavior.floating,
               backgroundColor: AppColors.flame,
             ),
@@ -203,7 +204,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                       ),
                       const Spacer(),
                       Text(
-                        'Escolha Seu Plano',
+                        context.l10n.chooseYourPlan,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.onSurface,
@@ -225,9 +226,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                     children: [
                       if (isCanceled && currentPlan != 'free') ...[
                         _CanceledBanner(
-                          planName: currentPlan == 'premium'
-                              ? 'Plano Premium'
-                              : 'Plano Básico',
+                          planName: context.l10n.planFullName(currentPlan),
                           currentPeriodEnd: currentUser?.currentPeriodEnd,
                         ),
                         const SizedBox(height: 16),
@@ -249,9 +248,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                                     return;
                                   }
                                   if (type == PlanType.free) {
-                                    final planTitle = currentPlan == 'premium'
-                                        ? 'Plano Premium'
-                                        : 'Plano Básico';
+                                    final planTitle = context.l10n.planFullName(currentPlan);
                                     final confirm = await SubscriptionCancelDialog.show(
                                       context,
                                       planName: planTitle,
@@ -307,6 +304,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                           child: TextButton.icon(
                             onPressed: () async {
                               if (_checkPlatformMismatch(subscriptionProviderName)) return;
+                              final l10n = context.l10n;
                               final messenger = ScaffoldMessenger.of(context);
                               try {
                                 await ref
@@ -320,7 +318,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Erro ao abrir portal: $cleanMsg',
+                                      l10n.portalOpenError(cleanMsg),
                                     ),
                                     behavior: SnackBarBehavior.floating,
                                     backgroundColor: AppColors.flame,
@@ -332,9 +330,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
                               Icons.credit_card_rounded,
                               size: 18,
                             ),
-                            label: const Text(
-                              'Gerenciar cartões, faturamento ou cancelar',
-                              style: TextStyle(
+                            label: Text(
+                              context.l10n.manageBillingLink,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 letterSpacing: 0.2,
@@ -363,14 +361,15 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
 
   bool _checkPlatformMismatch(String? provider) {
     if (provider == null) return false;
+    final l10n = context.l10n;
     if (provider == 'apple' && kIsWeb) {
-      _showWarning('Sua assinatura é gerenciada pela Apple. Acesse os Ajustes do seu iPhone para alterá-la.');
+      _showWarning(l10n.subscriptionAppleMismatch);
       return true;
     } else if (provider == 'google' && kIsWeb) {
-      _showWarning('Sua assinatura é gerenciada pelo Google. Acesse a Play Store para alterá-la.');
+      _showWarning(l10n.subscriptionGoogleMismatch);
       return true;
     } else if (provider == 'stripe' && !kIsWeb) {
-      _showWarning('Sua assinatura é gerenciada via Web. Acesse gnosischat.com no navegador para alterá-la.');
+      _showWarning(l10n.subscriptionStripeMismatch);
       return true;
     }
     return false;
@@ -382,12 +381,12 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Gerenciamento de Assinatura', style: TextStyle(color: AppColors.onSurface, fontWeight: FontWeight.bold)),
+        title: Text(ctx.l10n.subscriptionManagementTitle, style: const TextStyle(color: AppColors.onSurface, fontWeight: FontWeight.bold)),
         content: Text(message, style: const TextStyle(color: AppColors.onSurfaceVariant)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Entendi', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+            child: Text(ctx.l10n.gotIt, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -426,6 +425,8 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localizedPlanName = l10n.planName(plan.type);
     final badgeColor = isCanceled ? AppColors.flame : tint;
 
     return Container(
@@ -458,7 +459,7 @@ class _PlanCard extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                plan.displayName,
+                                localizedPlanName,
                                 style: Theme.of(context).textTheme.titleLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.w700,
@@ -480,7 +481,7 @@ class _PlanCard extends StatelessWidget {
                                     color: badgeColor.withValues(alpha: 0.15),
                                   ),
                                   child: Text(
-                                    isCanceled ? 'Cancelada' : 'Atual',
+                                    isCanceled ? l10n.statusCanceled : l10n.statusCurrent,
                                     style: TextStyle(
                                       color: badgeColor,
                                       fontSize: 11,
@@ -494,8 +495,8 @@ class _PlanCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             plan.priceMonthly == 0
-                                ? 'Grátis'
-                                : 'R\$ ${plan.priceMonthly.toStringAsFixed(2)}/mês',
+                                ? l10n.priceFree
+                                : l10n.pricePerMonth(plan.priceMonthly.toStringAsFixed(2)),
                             style: TextStyle(
                               color: tint.withValues(alpha: 0.85),
                               fontSize: 15,
@@ -536,8 +537,8 @@ class _PlanCard extends StatelessWidget {
                 _FeatureItem(
                   icon: Icons.chat_bubble_outline_rounded,
                   text: plan.type == PlanType.free
-                      ? '${plan.questionLimit} perguntas/semana'
-                      : '${plan.questionLimit} perguntas/mês',
+                      ? l10n.questionsPerWeek(plan.questionLimit)
+                      : l10n.questionsPerMonth(plan.questionLimit),
                   tint: tint,
                 ),
 
@@ -574,9 +575,9 @@ class _PlanCard extends StatelessWidget {
                                       ),
                                     )
                                   : const Icon(Icons.bolt_rounded, size: 18),
-                              label: const Text(
-                                'Reativar Assinatura',
-                                style: TextStyle(
+                              label: Text(
+                                l10n.reactivateSubscription,
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
                                 ),
@@ -594,7 +595,7 @@ class _PlanCard extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                'Plano Atual',
+                                l10n.currentPlanButton,
                                 style: TextStyle(
                                   color: tint.withValues(alpha: 0.4),
                                   fontWeight: FontWeight.w600,
@@ -628,7 +629,7 @@ class _PlanCard extends StatelessWidget {
                                   ),
                                 )
                               : Text(
-                                  'Selecionar ${plan.displayName}',
+                                  l10n.selectPlanButton(localizedPlanName),
                                   style: TextStyle(
                                     color: tint.withValues(alpha: 0.85),
                                     fontWeight: FontWeight.w600,
@@ -696,8 +697,9 @@ class _CanceledBanner extends StatelessWidget {
   final String planName;
   final String? currentPeriodEnd;
 
-  String _formatDate(String? rawDate) {
-    if (rawDate == null || rawDate.isEmpty) return 'o final do período';
+  String _formatDate(BuildContext context, String? rawDate) {
+    final fallback = context.l10n.endOfPeriodFallback;
+    if (rawDate == null || rawDate.isEmpty) return fallback;
     try {
       final dt = DateTime.parse(rawDate).toLocal();
       final day = dt.day.toString().padLeft(2, '0');
@@ -705,13 +707,14 @@ class _CanceledBanner extends StatelessWidget {
       final year = dt.year.toString();
       return '$day/$month/$year';
     } catch (_) {
-      return 'o final do período';
+      return fallback;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = _formatDate(currentPeriodEnd);
+    final l10n = context.l10n;
+    final dateStr = _formatDate(context, currentPeriodEnd);
     const accent = AppColors.flame;
 
     return ClipRRect(
@@ -755,9 +758,9 @@ class _CanceledBanner extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Assinatura Cancelada',
-                          style: TextStyle(
+                        Text(
+                          l10n.subscriptionCanceledTitle,
+                          style: const TextStyle(
                             color: AppColors.onSurface,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -765,7 +768,7 @@ class _CanceledBanner extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Expira em $dateStr',
+                          l10n.subscriptionExpiresOn(dateStr),
                           style: const TextStyle(
                             color: accent,
                             fontSize: 13,
@@ -779,7 +782,7 @@ class _CanceledBanner extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Seu acesso ao $planName continua 100% ativo. Você pode reativar a renovação automática a qualquer momento.',
+                l10n.subscriptionCanceledBannerBody(planName),
                 style: TextStyle(
                   color: AppColors.onSurfaceVariant.withValues(alpha: 0.9),
                   fontSize: 13,

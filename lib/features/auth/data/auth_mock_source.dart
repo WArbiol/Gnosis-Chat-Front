@@ -48,6 +48,19 @@ class AuthMockSource implements AuthRepository {
   }
 
   @override
+  Future<UserEntity> updateProfile({
+    String? preferredLocale,
+    bool updatePreferredLocale = false,
+  }) async {
+    if (_currentUser == null) throw Exception('Mock user not logged in');
+    _currentUser = _currentUser!.copyWith(
+      preferredLocale:
+          updatePreferredLocale ? preferredLocale : _currentUser!.preferredLocale,
+    );
+    return _currentUser!;
+  }
+
+  @override
   Future<void> deleteAccount() async {
     _currentUser = null;
   }

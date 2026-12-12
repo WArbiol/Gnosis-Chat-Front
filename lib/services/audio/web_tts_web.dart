@@ -5,6 +5,7 @@ external void _gnosisSpeak(
   js.JSString text,
   js.JSNumber pitch,
   js.JSNumber rate,
+  js.JSString lang,
 );
 
 @js.JS('gnosisStopTts')
@@ -13,9 +14,9 @@ external void _gnosisStopTts();
 @js.JS('onGnosisTtsComplete')
 external set _onGnosisTtsComplete(js.JSFunction? callback);
 
-void jsGnosisSpeak(String text, double pitch, double rate) {
+void jsGnosisSpeak(String text, double pitch, double rate, [String lang = 'pt-BR']) {
   try {
-    _gnosisSpeak(text.toJS, pitch.toJS, rate.toJS);
+    _gnosisSpeak(text.toJS, pitch.toJS, rate.toJS, lang.toJS);
   } catch (_) {}
 }
 

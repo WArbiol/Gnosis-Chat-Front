@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/glass_filter_sheet.dart';
 import 'package:gnosis_chat/shared/widgets/gnosis_liquid_glass.dart';
@@ -176,7 +177,7 @@ class _GlassInputBarState extends ConsumerState<GlassInputBar> {
                     letterSpacing: -0.1,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Pergunte à Gnosis...',
+                    hintText: context.l10n.askGnosisPlaceholder,
                     hintStyle: TextStyle(
                       color: AppColors.onSurfaceVariant.withValues(
                         alpha: 0.65,
@@ -268,6 +269,7 @@ class _GlassInputBarState extends ConsumerState<GlassInputBar> {
         }),
       );
     }
+
 
     if (!kIsWeb) {
       // Mobile native: rich smoked liquid glass lens positioned comfortably near bottom edge

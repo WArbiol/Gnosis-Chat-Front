@@ -13,7 +13,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/domain/message_entity.dart';
+import 'package:gnosis_chat/l10n/generated/app_localizations.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/conversation_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/suggested_followups_chips.dart';
@@ -388,9 +390,9 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
           _isLoadingPdf = false;
         });
 
-        String errorMsg = 'Erro ao carregar o PDF. Tente novamente.';
+        String errorMsg = context.l10n.pdfLoadError;
         if (e.response?.statusCode == 404) {
-          errorMsg = 'PDF ainda não disponível para este livro.';
+          errorMsg = context.l10n.pdfNotAvailable;
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -408,7 +410,7 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro inesperado: $e'),
+            content: Text(context.l10n.unexpectedError(e.toString())),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -469,7 +471,7 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Página ${widget.citation.page}',
+            context.l10n.citationPageLabel(widget.citation.page),
             style: const TextStyle(
               color: AppColors.accentLight,
               fontSize: 14,
@@ -510,7 +512,7 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
                     child: SelectableText(
                       _snippet.isNotEmpty
                           ? '“$_snippet”'
-                          : 'Trecho não disponível.',
+                          : context.l10n.snippetUnavailable,
                       style: const TextStyle(
                         color: AppColors.onSurface,
                         fontSize: 15,
@@ -547,9 +549,9 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
                           ),
                         ),
                         icon: const Icon(Icons.menu_book_rounded, size: 20),
-                        label: const Text(
-                          'Abrir na Página',
-                          style: TextStyle(
+                        label: Text(
+                          context.l10n.openAtPage,
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -570,7 +572,7 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
                   );
                   HapticFeedback.lightImpact();
                   Navigator.of(context).pop();
-                  _showCopiedSnackBar(context, 'Trecho copiado!');
+                  _showCopiedSnackBar(context, context.l10n.excerptCopied);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary.withValues(alpha: 0.15),
@@ -585,9 +587,9 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
                   ),
                 ),
                 icon: const Icon(Icons.copy_all_rounded, size: 18),
-                label: const Text(
-                  'Copiar Trecho',
-                  style: TextStyle(
+                label: Text(
+                  context.l10n.copyExcerpt,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.3,
                   ),
@@ -622,13 +624,13 @@ class _TtsButton extends ConsumerWidget {
     final isPaused = ttsState.isPaused(messageId);
     final isActive = isSpeaking || isPaused;
 
-    String tooltipMsg = 'Ouvir resposta';
+    String tooltipMsg = context.l10n.ttsListenTooltip;
     IconData iconData = Icons.volume_up_rounded;
     if (isSpeaking) {
-      tooltipMsg = 'Pausar leitura';
+      tooltipMsg = context.l10n.ttsPauseTooltip;
       iconData = Icons.pause_rounded;
     } else if (isPaused) {
-      tooltipMsg = 'Continuar leitura';
+      tooltipMsg = context.l10n.ttsResumeTooltip;
       iconData = Icons.play_arrow_rounded;
     }
 
@@ -732,7 +734,7 @@ class _CopyButtonState extends State<_CopyButton> {
       _copied = true;
     });
 
-    _showCopiedSnackBar(context, 'Resposta copiada!');
+    _showCopiedSnackBar(context, context.l10n.answerCopied);
 
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -828,27 +830,30 @@ class _SharePdfButtonState extends ConsumerState<_SharePdfButton> {
         }
       }
 
+      final l10n = context.l10n;
       final pdfBytes = await _generatePdf(
         widget.message.content,
         widget.message.citations,
+        l10n: l10n,
         userQuestion: userQuestion,
       );
 
+      final fileName = l10n.pdfExportFileName;
       final XFile xFile;
       if (kIsWeb) {
         xFile = XFile.fromData(
           pdfBytes,
           mimeType: 'application/pdf',
-          name: 'resposta_gnosis.pdf',
+          name: fileName,
         );
       } else {
         final tempDir = await getTemporaryDirectory();
-        final file = File('${tempDir.path}/resposta_gnosis.pdf');
+        final file = File('${tempDir.path}/$fileName');
         await file.writeAsBytes(pdfBytes);
         xFile = XFile(
           file.path,
           mimeType: 'application/pdf',
-          name: 'resposta_gnosis.pdf',
+          name: fileName,
         );
       }
 
@@ -866,7 +871,7 @@ class _SharePdfButtonState extends ConsumerState<_SharePdfButton> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao gerar PDF: $e'),
+            content: Text(context.l10n.pdfGenerateError(e.toString())),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1113,6 +1118,7 @@ String _sanitizeTextForPdf(String text) {
 Future<Uint8List> _generatePdf(
   String markdown,
   List<CitationEntity> citations, {
+  required AppLocalizations l10n,
   String? userQuestion,
 }) async {
   final pdf = pw.Document();
@@ -1146,7 +1152,7 @@ Future<Uint8List> _generatePdf(
       child: pw.Column(
         children: [
           pw.Text(
-            'Pergunte à Gnosis',
+            l10n.appTitle,
             style: pw.TextStyle(
               font: fontBold,
               fontSize: 22,
@@ -1156,7 +1162,7 @@ Future<Uint8List> _generatePdf(
           ),
           pw.SizedBox(height: 2),
           pw.Text(
-            'Citação & Resposta',
+            l10n.pdfExportSubtitle,
             style: pw.TextStyle(
               font: fontOblique,
               fontSize: 11,
@@ -1193,7 +1199,7 @@ Future<Uint8List> _generatePdf(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text(
-              'PERGUNTA:',
+              l10n.pdfExportQuestionHeader,
               style: pw.TextStyle(
                 font: fontBold,
                 fontSize: 9.5,
@@ -1359,7 +1365,7 @@ Future<Uint8List> _generatePdf(
     widgets.add(pw.SizedBox(height: 14));
     widgets.add(
       pw.Text(
-        'FONTES CITADAS:',
+        l10n.pdfExportSourcesHeader,
         style: pw.TextStyle(
           font: fontBold,
           fontSize: 12.5,
@@ -1387,7 +1393,7 @@ Future<Uint8List> _generatePdf(
               ),
               pw.Expanded(
                 child: pw.Text(
-                  '${_sanitizeTextForPdf(citation.pdfName)} (pág. ${citation.page})',
+                  '${_sanitizeTextForPdf(citation.pdfName)} (${l10n.pdfExportPageAbbr(citation.page)})',
                   style: pw.TextStyle(
                     font: fontRegular,
                     fontSize: 10.5,

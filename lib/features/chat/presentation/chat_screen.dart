@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
 import 'package:gnosis_chat/features/chat/presentation/conversation_provider.dart';
@@ -115,8 +116,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       if (mounted) {
         final errStr = e.toString();
-        if (errStr.contains('Você atingiu o limite') ||
+        if (errStr.contains('PAYMENT_REQUIRED') ||
             errStr.contains('LIMIT_EXCEEDED') ||
+            errStr.contains('Você atingiu o limite') ||
+            errStr.contains('Has alcanzado el límite') ||
+            errStr.contains('You have reached the') ||
             errStr.contains('limite de 3 mensagens')) {
           _showUpgradeDialog(context);
         } else {
@@ -151,7 +155,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             const Icon(Icons.star_rounded, color: AppColors.accent, size: 28),
             const SizedBox(width: 8),
             Text(
-              'Limite de Perguntas',
+              context.l10n.questionLimitTitle,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.onSurface,
@@ -160,7 +164,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           ],
         ),
         content: Text(
-          'Você atingiu o limite de 3 perguntas do plano Gratuito. Faça o upgrade para continuar explorando o conhecimento gnóstico livremente.',
+          context.l10n.freeLimitMessage,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
@@ -168,9 +172,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Cancelar',
-              style: TextStyle(color: AppColors.onSurfaceVariant),
+            child: Text(
+              context.l10n.cancel,
+              style: const TextStyle(color: AppColors.onSurfaceVariant),
             ),
           ),
           ElevatedButton(
@@ -186,9 +190,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
-            child: const Text(
-              'Ver Planos',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            child: Text(
+              context.l10n.viewPlans,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -366,7 +370,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             message:
                 e.toString().contains('connection') ||
                     e.toString().contains('XMLHttpRequest')
-                ? 'Falha de conexão com o servidor. Verifique se a API está online.'
+                ? context.l10n.serverConnectionFailed
                 : e
                       .toString()
                       .replaceAll('DioException:', '')

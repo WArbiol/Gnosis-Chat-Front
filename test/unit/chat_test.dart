@@ -57,6 +57,10 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
   final List<ConversationEntity> conversations = [];
   bool shouldFailSendMessage = false;
   Map<String, dynamic>? lastSendMessageUiFilters;
+  void Function(
+    void Function(String agent, String message)? onStatusUpdate,
+    void Function(String token)? onToken,
+  )? onSendMessageHooks;
 
   @override
   void cancelActiveStream() {}
@@ -110,6 +114,11 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
       }
       final uiFilters = invocation.namedArguments[#uiFilters] as Map<String, dynamic>?;
       lastSendMessageUiFilters = uiFilters;
+      final onStatusUpdate =
+          invocation.namedArguments[#onStatusUpdate] as void Function(String, String)?;
+      final onToken =
+          invocation.namedArguments[#onToken] as void Function(String)?;
+      onSendMessageHooks?.call(onStatusUpdate, onToken);
 
       return Future.value(MessageEntity(
         id: 'msg-ai-123',
@@ -257,6 +266,44 @@ void main() {
       expect(messages[0].role, equals(MessageRole.user));
       expect(messages[1].content, equals('Resposta do Gnosis'));
       expect(messages[1].role, equals(MessageRole.assistant));
+    });
+
+    test('ask clears partial streaming content cleanly when writer status reset arrives mid-stream', () async {
+      final initialConv = ConversationEntity(
+        id: 'conv-reset',
+        title: 'Nova conversa',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      mockRemote.conversations.add(initialConv);
+      await container.read(conversationProvider.notifier).selectConversation('conv-reset');
+
+      final observedStates = <List<String>>[];
+      mockRemote.onSendMessageHooks = (onStatusUpdate, onToken) {
+        onStatusUpdate?.call('writer', 'Redigindo...');
+        onToken?.call('Texto parcial abortado...');
+        observedStates.add(
+          container.read(chatProvider).value!.map((m) => m.content).toList(),
+        );
+
+        // Mid-stream fallback reset event from backend
+        onStatusUpdate?.call('writer', 'Redigindo...');
+        observedStates.add(
+          container.read(chatProvider).value!.map((m) => m.content).toList(),
+        );
+
+        onToken?.call('Resposta limpa ');
+        onToken?.call('do fallback');
+        observedStates.add(
+          container.read(chatProvider).value!.map((m) => m.content).toList(),
+        );
+      };
+
+      await container.read(chatProvider.notifier).ask('O que é o Íntimo?');
+
+      expect(observedStates[0], equals(['O que é o Íntimo?', 'Texto parcial abortado...']));
+      expect(observedStates[1], equals(['O que é o Íntimo?']));
+      expect(observedStates[2], equals(['O que é o Íntimo?', 'Resposta limpa do fallback']));
     });
 
     test('ConversationNotifier syncMessages updates active conversation preview and triggers self-healing title updater', () async {

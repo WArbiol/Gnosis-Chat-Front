@@ -126,7 +126,14 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
         onStatusUpdate: (agent, msg) {
           _ref.read(agentStatusProvider.notifier).state = agent;
           if (agent == 'writer') {
-            streamingContent = ''; // clear buffer if rewrites happen
+            final hadStreamingContent = streamingContent.isNotEmpty;
+            streamingContent = ''; // clear buffer if rewrites or mid-stream fallback happen
+            if (hadStreamingContent) {
+              final currentActiveId = _ref.read(conversationProvider).activeId;
+              if (currentActiveId == activeId) {
+                state = AsyncValue.data([...currentMessages, userMsg]);
+              }
+            }
           }
         },
         onToken: (tokenText) {

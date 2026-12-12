@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -30,9 +31,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
               height: 28,
             ),
             const SizedBox(width: 10),
-            const Text(
-              'Política de Privacidade',
-              style: TextStyle(
+            Text(
+              context.l10n.privacyPolicyTitle,
+              style: const TextStyle(
                 color: AppColors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -49,72 +50,50 @@ class PrivacyPolicyScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               children: [
                 _buildHeader(
-                  title: 'Política de Privacidade',
-                  subtitle: 'Última atualização: 15 de Agosto de 2026',
+                  badge: context.l10n.privacyBadge,
+                  title: context.l10n.privacyPolicyTitle,
+                  subtitle: context.l10n.privacyLastUpdated,
                 ),
                 const SizedBox(height: 24),
                 _buildSection(
                   number: '1',
-                  title: 'Compromisso com a Privacidade',
-                  content:
-                      'O Gnosis Chat ("nós", "nosso" ou "aplicativo") respeita a privacidade de seus usuários e tem o compromisso inegociável de proteger os dados pessoais coletados. Esta Política de Privacidade descreve como coletamos, usamos, armazenamos e protegemos suas informações em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018), o Regulamento Geral sobre a Proteção de Dados (GDPR) e as diretrizes de privacidade da Apple e Google.',
+                  title: context.l10n.privacySec1Title,
+                  content: context.l10n.privacySec1Content,
                 ),
                 _buildSection(
                   number: '2',
-                  title: 'Informações que Coletamos',
-                  content:
-                      'Para proporcionar a experiência de estudo teológico e orquestração de IA, coletamos as seguintes categorias de dados:\n\n'
-                      '• Dados de Cadastro e Autenticação: Endereço de e-mail, nome de exibição e foto de perfil fornecidos via login social (Google, Apple ou e-mail).\n'
-                      '• Mensagens e Consultas: As perguntas enviadas ao chat e as respostas geradas pelo assistente.\n'
-                      '• Dados de Faturamento: Status de assinatura, identificador de cliente no processador de pagamento (Stripe ou Apple/Google In-App Purchase). Nota: Nós NÃO armazenamos dados de cartão de crédito em nossos servidores.\n'
-                      '• Dados Técnicos Básicos: Registros de acesso (IP, tipo de dispositivo e versão do aplicativo) estritamente para segurança, diagnóstico de falhas e prevenção de fraudes.',
+                  title: context.l10n.privacySec2Title,
+                  content: context.l10n.privacySec2Content,
                 ),
                 _buildSection(
                   number: '3',
-                  title: 'Criptografia e Proteção de Dados',
-                  content:
-                      'Adotamos práticas avançadas de segurança para assegurar que suas conversas permaneçam confidenciais:\n\n'
-                      '• Criptografia no Repouso: Todas as mensagens salvas no banco de dados passam por criptografia AES-256 derivada da identidade única do usuário.\n'
-                      '• Criptografia em Trânsito: Todas as comunicações entre o aplicativo e os servidores utilizam protocolo HTTPS com TLS 1.3 obrigatório.\n'
-                      '• Isolamento de Acesso (RLS): Políticas de segurança a nível de linha (Row Level Security) garantem que nenhum usuário tenha acesso ao histórico de outro.',
+                  title: context.l10n.privacySec3Title,
+                  content: context.l10n.privacySec3Content,
                 ),
                 _buildSection(
                   number: '4',
-                  title: 'Finalidade do Uso dos Dados',
-                  content:
-                      'Seus dados são utilizados exclusivamente para:\n\n'
-                      '1. Autenticar sua conta e permitir o acesso multi-dispositivo.\n'
-                      '2. Processar suas consultas com inteligência artificial sobre o acervo bibliográfico gnóstico.\n'
-                      '3. Gerenciar sua assinatura, cotas mensais de perguntas e renovações.\n'
-                      '4. Prestar suporte técnico e responder a solicitações legítimas do titular.',
+                  title: context.l10n.privacySec4Title,
+                  content: context.l10n.privacySec4Content,
                 ),
                 _buildSection(
                   number: '5',
-                  title: 'Não Comercialização de Dados',
-                  content:
-                      'Nós NUNCA vendemos, alugamos ou comercializamos seus dados pessoais com terceiros para fins publicitários ou de marketing. As mensagens de chat não são utilizadas para treinamento de modelos públicos de terceiros.',
+                  title: context.l10n.privacySec5Title,
+                  content: context.l10n.privacySec5Content,
                 ),
                 _buildSection(
                   number: '6',
-                  title: 'Exclusão de Dados e Direito do Titular',
-                  content:
-                      'Em conformidade com a LGPD (Lei nº 13.709/2018), o GDPR e as Diretrizes da Apple (Guideline 5.1.1(v)), você pode excluir sua conta e todos os dados vinculados diretamente no aplicativo:\n\n'
-                      '• Exclusão Direta in-App: Disponível no menu de Perfil ("Excluir conta") com efeito imediato e confirmação segura.\n'
-                      '• Eliminação Irreversível em Cascata: Ao confirmar, todas as suas mensagens criptografadas, conversas, registros de perfil e credenciais de acesso no Supabase Auth são definitivamente expurgados de nossos bancos de dados.\n'
-                      '• Cancelamento Financeiro: Assinaturas Web ativas (Stripe) são canceladas automaticamente no ato da exclusão. Assinaturas realizadas via App Store ou Google Play devem ser gerenciadas nos Ajustes do dispositivo conforme exigência das plataformas.',
+                  title: context.l10n.privacySec6Title,
+                  content: context.l10n.privacySec6Content,
                 ),
                 _buildSection(
                   number: '7',
-                  title: 'Canal de Contato e Encarregado (DPO)',
-                  content:
-                      'Caso tenha dúvidas sobre esta política, deseje exercer seus direitos de titular ou precise de suporte sobre a privacidade de seus dados, entre em contato com nosso Encarregado de Proteção de Dados pelo e-mail:\n\n'
-                      '📧 suporte.gnosischat@gmail.com\n'
-                      '🌐 https://gnosischat.com',
+                  title: context.l10n.privacySec7Title,
+                  content: context.l10n.privacySec7Content,
                 ),
                 const SizedBox(height: 32),
                 Center(
                   child: Text(
-                    'Gnosis Chat — Conhecimento Sagrado com Privacidade e Respeito.',
+                    context.l10n.privacyFooter,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -131,7 +110,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader({required String title, required String subtitle}) {
+  Widget _buildHeader({
+    required String badge,
+    required String title,
+    required String subtitle,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -142,9 +125,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
           ),
-          child: const Text(
-            'DOCUMENTO LEGAL',
-            style: TextStyle(
+          child: Text(
+            badge,
+            style: const TextStyle(
               color: AppColors.accentLight,
               fontSize: 11,
               fontWeight: FontWeight.bold,

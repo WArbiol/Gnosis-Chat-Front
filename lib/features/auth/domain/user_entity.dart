@@ -15,6 +15,7 @@ class UserEntity with _$UserEntity {
     @JsonKey(name: 'subscription_status') @Default('free') String subscriptionStatus,
     @JsonKey(name: 'subscription_provider') String? subscriptionProvider,
     @JsonKey(name: 'current_period_end') String? currentPeriodEnd,
+    @JsonKey(name: 'preferred_locale') String? preferredLocale,
   }) = _UserEntity;
 
   factory UserEntity.fromJson(Map<String, dynamic> json) =>

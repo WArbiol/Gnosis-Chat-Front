@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/cosmic_ticker.dart';
 
 class EmptyState extends StatefulWidget {
@@ -106,7 +107,7 @@ class _EmptyStateState extends State<EmptyState>
                 end: Alignment.bottomRight,
               ).createShader(bounds),
               child: Text(
-                'Pergunte à Gnosis...',
+                context.l10n.askGnosisPlaceholder,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
@@ -118,7 +119,7 @@ class _EmptyStateState extends State<EmptyState>
             const SizedBox(height: 8),
 
             Text(
-              'Conhecimento sagrado ao seu alcance',
+              context.l10n.emptyStateSubtitle,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
                 letterSpacing: 0.3,

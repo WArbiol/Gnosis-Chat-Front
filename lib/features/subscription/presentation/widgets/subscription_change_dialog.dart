@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/subscription/domain/plan_entity.dart';
 
 class SubscriptionChangeDialog extends StatelessWidget {
@@ -34,20 +35,22 @@ class SubscriptionChangeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isUpgrade = targetPlan == PlanType.premium;
     final primaryColor = isUpgrade ? AppColors.accent : AppColors.primary;
     final secondaryColor = isUpgrade ? AppColors.accentLight : AppColors.primaryLight;
     final emoji = isUpgrade ? '👑' : '✨';
 
-    final title = isUpgrade ? 'Fazer Upgrade para Premium?' : 'Alterar para Plano Básico?';
-    final subtitle = isUpgrade ? 'EXPANSÃO DE ACESSO' : 'AJUSTE DE PLANO';
-    final targetPrice = isUpgrade ? 'R\$ 29,90/mês' : 'R\$ 9,90/mês';
-    final targetQuota = isUpgrade ? '1.000 perguntas/mês' : '100 perguntas/mês';
+    final title = isUpgrade ? l10n.upgradeToPremiumTitle : l10n.switchToBasicTitle;
+    final subtitle = isUpgrade ? l10n.upgradeSubtitle : l10n.downgradeSubtitle;
+    final targetPrice = l10n.pricePerMonth(isUpgrade ? '29.90' : '9.90');
+    final targetQuota = l10n.questionsPerMonth(isUpgrade ? 1000 : 100);
     final explanation = isUpgrade
-        ? 'Sua assinatura será atualizada para o Plano Premium. O novo valor será cobrado proporcionalmente e seu limite aumentará imediatamente.'
-        : 'Você está mudando do plano Premium para o Plano Básico. Seu novo valor será de R\$ 9,90/mês e o limite de perguntas será ajustado para 100 perguntas/mês.';
+        ? l10n.upgradeExplanation
+        : l10n.downgradeExplanation;
 
-    final confirmButtonText = isUpgrade ? 'Confirmar Upgrade' : 'Confirmar Alteração';
+    final confirmButtonText =
+        isUpgrade ? l10n.confirmUpgradeButton : l10n.confirmChangeButton;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -180,19 +183,25 @@ class SubscriptionChangeDialog extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Novo Valor:',
-                              style: TextStyle(
-                                color: AppColors.onSurfaceVariant,
-                                fontSize: 13.5,
+                            Flexible(
+                              child: Text(
+                                l10n.newPriceLabel,
+                                style: const TextStyle(
+                                  color: AppColors.onSurfaceVariant,
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
-                            Text(
-                              targetPrice,
-                              style: TextStyle(
-                                color: primaryColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14.5,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                targetPrice,
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  color: primaryColor,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14.5,
+                                ),
                               ),
                             ),
                           ],
@@ -201,19 +210,25 @@ class SubscriptionChangeDialog extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Limite de Perguntas:',
-                              style: TextStyle(
-                                color: AppColors.onSurfaceVariant,
-                                fontSize: 13.5,
+                            Flexible(
+                              child: Text(
+                                l10n.questionLimitLabel,
+                                style: const TextStyle(
+                                  color: AppColors.onSurfaceVariant,
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
-                            Text(
-                              targetQuota,
-                              style: const TextStyle(
-                                color: AppColors.onSurface,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13.5,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                targetQuota,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: AppColors.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
                           ],
@@ -258,9 +273,9 @@ class SubscriptionChangeDialog extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                             ),
-                            child: const Text(
-                              'Voltar',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.back,
+                              style: const TextStyle(
                                 color: AppColors.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,

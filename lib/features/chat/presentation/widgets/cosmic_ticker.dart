@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/locale_provider.dart';
 import 'package:gnosis_chat/features/chat/data/suggested_questions_service.dart';
 
 class CosmicTicker extends ConsumerStatefulWidget {
@@ -21,26 +22,32 @@ class CosmicTicker extends ConsumerStatefulWidget {
 class _CosmicTickerState extends ConsumerState<CosmicTicker> {
   List<SuggestedQuestion>? _row1Questions;
   List<SuggestedQuestion>? _row2Questions;
+  String? _cachedLocaleCode;
 
   @override
   Widget build(BuildContext context) {
+    final localeCode = ref.watch(localeProvider).languageCode;
     final questionsAsync = ref.watch(suggestedQuestionsProvider);
 
     return questionsAsync.when(
       data: (questions) {
         if (questions.isEmpty) return const SizedBox.shrink();
 
-        if (_row1Questions == null || _row2Questions == null) {
+        if (_row1Questions == null ||
+            _row2Questions == null ||
+            _cachedLocaleCode != localeCode) {
           final sample = questions.pickRandom(20);
           final mid = (sample.length / 2).ceil();
           _row1Questions = sample.sublist(0, mid);
           _row2Questions = sample.sublist(mid);
+          _cachedLocaleCode = localeCode;
         }
 
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _MarqueeTrack(
+              key: ValueKey('ticker_row1_$localeCode'),
               questions: _row1Questions!,
               speed: 11.0,
               reverse: false,
@@ -50,6 +57,7 @@ class _CosmicTickerState extends ConsumerState<CosmicTicker> {
             ),
             const SizedBox(height: 12),
             _MarqueeTrack(
+              key: ValueKey('ticker_row2_$localeCode'),
               questions: _row2Questions!,
               speed: 9.0,
               reverse: true,
@@ -68,6 +76,7 @@ class _CosmicTickerState extends ConsumerState<CosmicTicker> {
 
 class _MarqueeTrack extends StatefulWidget {
   const _MarqueeTrack({
+    super.key,
     required this.questions,
     required this.speed,
     required this.reverse,

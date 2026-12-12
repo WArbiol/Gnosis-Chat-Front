@@ -22,6 +22,18 @@ void main() {
       expect(result, contains('Resumo: Sintetizando a jornada de aprendizado, compreendemos o papel da Mãe Divina.'));
     });
 
+    test('adds localized Summary/Resumen prefix before recap blockquote', () {
+      const raw = 'Gnostic wisdom frees consciousness.\n\n> Synthesizing the journey.';
+      expect(
+        TtsNotifier.sanitizeTextForSpeech(raw, summaryPrefix: 'Summary'),
+        contains('Summary: Synthesizing the journey.'),
+      );
+      expect(
+        TtsNotifier.sanitizeTextForSpeech(raw, summaryPrefix: 'Resumen'),
+        contains('Resumen: Synthesizing the journey.'),
+      );
+    });
+
     test('removes markdown formatting tokens', () {
       const raw =
           '### Natureza e Aspectos\n\n1. **Deus-Mãe**: A força de *Devi Kundalini*.\n- Item A\n- Item B';
@@ -92,6 +104,16 @@ void main() {
       final selected = TtsNotifier.selectBestVoice(mockVoices, TargetPlatform.macOS);
       expect(selected, isNotNull);
       expect(selected!['name'], equals('Felipe'));
+    });
+
+    test('selects Spanish and English voices when requested', () {
+      final esVoice = TtsNotifier.selectBestVoice(mockVoices, TargetPlatform.macOS, 'es');
+      expect(esVoice, isNotNull);
+      expect(esVoice!['name'], equals('es-ES-Alvaro'));
+
+      final enVoice = TtsNotifier.selectBestVoice(mockVoices, TargetPlatform.macOS, 'en');
+      expect(enVoice, isNotNull);
+      expect(enVoice!['name'], equals('en-US-Jenny'));
     });
 
     test('returns null when voice list is empty or contains no Portuguese voices', () {

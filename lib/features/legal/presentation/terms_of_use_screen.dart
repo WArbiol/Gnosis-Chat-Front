@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 class TermsOfUseScreen extends StatelessWidget {
   const TermsOfUseScreen({super.key});
@@ -30,9 +31,9 @@ class TermsOfUseScreen extends StatelessWidget {
               height: 28,
             ),
             const SizedBox(width: 10),
-            const Text(
-              'Termos de Uso',
-              style: TextStyle(
+            Text(
+              context.l10n.termsOfUseTitle,
+              style: const TextStyle(
                 color: AppColors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -49,71 +50,50 @@ class TermsOfUseScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               children: [
                 _buildHeader(
-                  title: 'Termos de Uso',
-                  subtitle: 'Última atualização: 15 de Agosto de 2026',
+                  badge: context.l10n.termsBadge,
+                  title: context.l10n.termsOfUseTitle,
+                  subtitle: context.l10n.termsLastUpdated,
                 ),
                 const SizedBox(height: 24),
                 _buildSection(
                   number: '1',
-                  title: 'Aceitação dos Termos',
-                  content:
-                      'Ao acessar, cadastrar-se ou utilizar o Gnosis Chat ("aplicativo" ou "serviço"), você declara que leu, compreendeu e concorda expressamente com estes Termos de Uso e com nossa Política de Privacidade. Caso não concorde com qualquer disposição, solicitamos que interrompa o uso do serviço imediatamente.',
+                  title: context.l10n.termsSec1Title,
+                  content: context.l10n.termsSec1Content,
                 ),
                 _buildSection(
                   number: '2',
-                  title: 'Descrição dos Serviços e Natureza da IA',
-                  content:
-                      'O Gnosis Chat é uma plataforma digital projetada para pesquisa teológica, estudo filosófico e recuperação de conhecimento com auxílio de Inteligência Artificial generativa e busca semântica em acervos literários gnósticos.\n\n'
-                      '• Natureza Educacional: As respostas fornecidas destinam-se exclusivamente a fins de estudo, reflexão e pesquisa cultural/filosófica.\n'
-                      '• Limitações da Tecnologia: Embora nosso motor utilize sistemas rigorosos de fundamentação em citações de livros, modelos de IA podem ocasionalmente gerar interpretações imprecisas. As respostas não constituem orientação médica, psicológica, jurídica ou financeira.',
+                  title: context.l10n.termsSec2Title,
+                  content: context.l10n.termsSec2Content,
                 ),
                 _buildSection(
                   number: '3',
-                  title: 'Planos, Pagamentos e Renovação Automática',
-                  content:
-                      'O Gnosis Chat oferece planos de acesso:\n\n'
-                      '• Plano Gratuito: Cota de cortesia de 3 perguntas mensais.\n'
-                      '• Plano Básico (R\$ 9,90/mês): Cota mensal de 100 perguntas com citações de páginas exatas.\n'
-                      '• Plano Premium (R\$ 29,90/mês): Cota mensal de 1.000 perguntas e recursos avançados.\n\n'
-                      'Renovação Recorrente: As assinaturas pagas renovam-se automaticamente ao término de cada ciclo mensal, a menos que sejam canceladas pelo usuário antes da data de renovação.\n\n'
-                      'Cancelamento Sem Burocracia: O usuário pode cancelar a renovação automática a qualquer momento no aplicativo. Ao cancelar, o plano e os benefícios contratados permanecem 100% ativos e disponíveis até a data final do ciclo vigente já pago.\n\n'
-                      'Reativação Fácil: O usuário pode reativar a renovação de sua assinatura com 1 clique antes do término do período contratado.',
+                  title: context.l10n.termsSec3Title,
+                  content: context.l10n.termsSec3Content,
                 ),
                 _buildSection(
                   number: '4',
-                  title: 'Conduta Adequada do Usuário',
-                  content:
-                      'Ao utilizar o Gnosis Chat, você concorda em:\n\n'
-                      '• Não utilizar o serviço para finalidades ilícitas, abusivas, difamatórias ou que violem direitos de terceiros.\n'
-                      '• Não tentar burlar os limites de cota, injetar códigos maliciosos, sobrecarregar a infraestrutura com ataques de negação de serviço (DDoS) ou realizar engenharia reversa do aplicativo.\n'
-                      '• Manter a segurança e confidencialidade de suas credenciais de acesso.',
+                  title: context.l10n.termsSec4Title,
+                  content: context.l10n.termsSec4Content,
                 ),
                 _buildSection(
                   number: '5',
-                  title: 'Propriedade Intelectual',
-                  content:
-                      'Todos os direitos sobre a marca Gnosis Chat, interfaces visuais, logotipos, códigos-fonte, algoritmos de orquestração e arquitetura de software são de propriedade exclusiva de seus desenvolvedores e protegidos pelas leis de propriedade intelectual e direitos autorais.',
+                  title: context.l10n.termsSec5Title,
+                  content: context.l10n.termsSec5Content,
                 ),
                 _buildSection(
                   number: '6',
-                  title: 'Encerramento e Exclusão de Conta',
-                  content:
-                      '• Exclusão Voluntária: Você pode excluir permanentemente sua conta a qualquer momento diretamente no aplicativo, através do menu de Perfil ("Excluir conta"). Ao confirmar a exclusão, todo o seu histórico de conversas criptografadas e dados cadastrais serão apagados de forma irreversível de nossos servidores.\n\n'
-                      '• Assinaturas e Cobranças: Ao excluir a conta, qualquer assinatura ativa gerenciada via Web (Stripe) será cancelada automaticamente. Para assinaturas realizadas via lojas de aplicativos (Apple App Store / Google Play Store), o usuário deve cancelar a renovação nos Ajustes do respectivo dispositivo, em conformidade com as diretrizes das plataformas.\n\n'
-                      '• Suspensão por Violação: Reservamo-nos o direito de suspender ou encerrar o acesso de usuários que violem estes Termos ou que tentem fraudar os sistemas de pagamento, cota e segurança do serviço.',
+                  title: context.l10n.termsSec6Title,
+                  content: context.l10n.termsSec6Content,
                 ),
                 _buildSection(
                   number: '7',
-                  title: 'Legislação Aplicável e Contato',
-                  content:
-                      'Estes Termos são regidos pelas leis da República Federativa do Brasil. Para dúvidas, notificações ou suporte relacionado a estes Termos, entre em contato:\n\n'
-                      '📧 suporte.gnosischat@gmail.com\n'
-                      '🌐 https://gnosischat.com',
+                  title: context.l10n.termsSec7Title,
+                  content: context.l10n.termsSec7Content,
                 ),
                 const SizedBox(height: 32),
                 Center(
                   child: Text(
-                    'Gnosis Chat — Conhecimento Sagrado Revelado.',
+                    context.l10n.termsFooter,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -130,7 +110,11 @@ class TermsOfUseScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader({required String title, required String subtitle}) {
+  Widget _buildHeader({
+    required String badge,
+    required String title,
+    required String subtitle,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -141,9 +125,9 @@ class TermsOfUseScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
           ),
-          child: const Text(
-            'TERMOS E CONDIÇÕES',
-            style: TextStyle(
+          child: Text(
+            badge,
+            style: const TextStyle(
               color: AppColors.primaryLight,
               fontSize: 11,
               fontWeight: FontWeight.bold,

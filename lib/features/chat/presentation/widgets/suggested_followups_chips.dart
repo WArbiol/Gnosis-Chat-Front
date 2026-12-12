@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 
 /// Renderiza sugestões de acompanhamento ("Follow-up Chips") com estética Glassmorphism
 /// e efeito de onda/splash ao toque (efeito de gota d'água).
@@ -33,7 +34,7 @@ class SuggestedFollowupsChips extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Sugestões:',
+                context.l10n.suggestionsLabel,
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,

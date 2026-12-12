@@ -17,6 +17,7 @@ _$UserEntityImpl _$$UserEntityImplFromJson(Map<String, dynamic> json) =>
       subscriptionStatus: json['subscription_status'] as String? ?? 'free',
       subscriptionProvider: json['subscription_provider'] as String?,
       currentPeriodEnd: json['current_period_end'] as String?,
+      preferredLocale: json['preferred_locale'] as String?,
     );
 
 Map<String, dynamic> _$$UserEntityImplToJson(_$UserEntityImpl instance) =>
@@ -30,4 +31,5 @@ Map<String, dynamic> _$$UserEntityImplToJson(_$UserEntityImpl instance) =>
       'subscription_status': instance.subscriptionStatus,
       'subscription_provider': instance.subscriptionProvider,
       'current_period_end': instance.currentPeriodEnd,
+      'preferred_locale': instance.preferredLocale,
     };

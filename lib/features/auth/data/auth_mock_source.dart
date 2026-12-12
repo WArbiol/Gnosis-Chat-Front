@@ -48,10 +48,16 @@ class AuthMockSource implements AuthRepository {
   }
 
   @override
-  Future<UserEntity> updateProfile({int? chamberLevel}) async {
+  Future<UserEntity> updateProfile({
+    int? chamberLevel,
+    String? preferredLocale,
+    bool updatePreferredLocale = false,
+  }) async {
     if (_currentUser == null) throw Exception('Mock user not logged in');
     _currentUser = _currentUser!.copyWith(
       chamberLevel: chamberLevel ?? _currentUser!.chamberLevel,
+      preferredLocale:
+          updatePreferredLocale ? preferredLocale : _currentUser!.preferredLocale,
     );
     return _currentUser!;
   }

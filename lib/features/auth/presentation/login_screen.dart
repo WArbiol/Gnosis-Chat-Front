@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
+import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
 import 'package:gnosis_chat/features/auth/domain/social_provider.dart';
 import 'package:gnosis_chat/features/auth/presentation/auth_provider.dart';
 import 'package:gnosis_chat/shared/widgets/animated_background.dart';
 import 'package:gnosis_chat/shared/widgets/google_logo.dart';
+import 'package:gnosis_chat/shared/widgets/language_selector.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -79,15 +81,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
           // Content
           SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 40),
+            child: Stack(
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 56),
 
                     // Logo with animated glow
                     AnimatedBuilder(
@@ -146,7 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     const SizedBox(height: 6),
 
                     Text(
-                      'Conhecimento sagrado revelado.',
+                      context.l10n.loginSubtitle,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceVariant,
                         letterSpacing: 0.5,
@@ -160,7 +164,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       child: Column(
                         children: [
                           _GlassSocialButton(
-                            label: 'Continuar com Google',
+                            label: context.l10n.continueWithGoogle,
                             icon: const GoogleLogo(size: 22),
                             isLoading:
                                 _loadingProvider == SocialProvider.google,
@@ -169,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           ),
                           const SizedBox(height: 12),
                           _GlassSocialButton(
-                            label: 'Continuar com Facebook',
+                            label: context.l10n.continueWithFacebook,
                             icon: const Icon(
                               Icons.facebook_rounded,
                               color: Color(0xFF1877F2),
@@ -183,7 +187,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           if (_showApple) ...[
                             const SizedBox(height: 12),
                             _GlassSocialButton(
-                              label: 'Continuar com Apple',
+                              label: context.l10n.continueWithApple,
                               icon: const Icon(
                                 Icons.apple_rounded,
                                 color: Colors.white,
@@ -206,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'Ao continuar, você concorda com os ',
+                          context.l10n.legalAgreementPrefix,
                           style: TextStyle(
                             color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
                             fontSize: 12,
@@ -218,7 +222,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           child: GestureDetector(
                             onTap: () => context.push('/terms'),
                             child: Text(
-                              'Termos de Uso',
+                              context.l10n.termsOfUseTitle,
                               style: TextStyle(
                                 color: AppColors.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
@@ -231,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           ),
                         ),
                         Text(
-                          ' e a ',
+                          context.l10n.legalAgreementAnd,
                           style: TextStyle(
                             color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
                             fontSize: 12,
@@ -243,7 +247,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           child: GestureDetector(
                             onTap: () => context.push('/privacy'),
                             child: Text(
-                              'Política de Privacidade',
+                              context.l10n.privacyPolicyTitle,
                               style: TextStyle(
                                 color: AppColors.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
@@ -271,7 +275,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
           ),
-        ),
+                const Positioned(
+                  top: 12,
+                  right: 16,
+                  child: LanguageSelector(compact: true),
+                ),
+              ],
+            ),
+          ),
       ],
       ),
     );

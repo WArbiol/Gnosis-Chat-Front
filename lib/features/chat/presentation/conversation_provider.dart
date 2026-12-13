@@ -137,6 +137,16 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
         return remoteConv;
       }).toList();
 
+      final activeId = state.activeId;
+      if (activeId != null && !merged.any((c) => c.id == activeId)) {
+        final activeLocal = state.conversations
+            .where((c) => c.id == activeId)
+            .firstOrNull;
+        if (activeLocal != null) {
+          merged.add(activeLocal);
+        }
+      }
+
       final sorted = _sortConversations(merged);
       state = state.copyWith(conversations: sorted, isLoading: false);
 
@@ -154,6 +164,8 @@ class ConversationNotifier extends StateNotifier<ConversationState> {
     _pollingTimer?.cancel();
     _pollingTimer = null;
   }
+
+  void resumePollingFor(String id) => _startPollingFor(id);
 
   void _startPollingFor(String id) {
     _stopPolling();

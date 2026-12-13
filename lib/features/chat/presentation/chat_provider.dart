@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gnosis_chat/features/chat/data/conversation_remote_source.dart';
+import 'package:gnosis_chat/features/chat/domain/conversation_entity.dart';
 import 'package:gnosis_chat/features/chat/domain/message_entity.dart';
 import 'package:gnosis_chat/features/chat/presentation/conversation_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -59,10 +61,84 @@ final agentStatusProvider = StateProvider<String?>((ref) => null);
 const _uuid = Uuid();
 
 class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
-  ChatNotifier(this._repo, this._ref) : super(const AsyncValue.data([]));
+  ChatNotifier(
+    this._repo,
+    this._ref, {
+    Duration recoveryPollInterval = const Duration(seconds: 2),
+    int maxRecoveryAttempts = 6,
+  })  : _recoveryPollInterval = recoveryPollInterval,
+        _maxRecoveryAttempts = maxRecoveryAttempts,
+        super(const AsyncValue.data([]));
 
   final ConversationRemoteSource _repo;
   final Ref _ref;
+  final Duration _recoveryPollInterval;
+  final int _maxRecoveryAttempts;
+
+  static bool _isExplicitServerError(Object error) {
+    if (error is DioException &&
+        error.requestOptions.extra['isServerError'] == true) {
+      return true;
+    }
+    final errStr = error.toString();
+    return errStr.contains('PAYMENT_REQUIRED') ||
+        errStr.contains('LIMIT_EXCEEDED');
+  }
+
+  Future<bool> _tryRecoverAfterStreamDrop({
+    required String conversationId,
+    required List<MessageEntity> previousMessages,
+    required MessageEntity userMsg,
+    required ConversationNotifier convNotifier,
+  }) async {
+    var sawSavedUserMessage = false;
+
+    for (var attempt = 0; attempt <= _maxRecoveryAttempts; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(_recoveryPollInterval);
+      }
+
+      final fullConv = await _repo
+          .getConversation(conversationId)
+          .then<ConversationEntity?>((c) => c)
+          .catchError((_) => null);
+
+      if (fullConv == null) {
+        return false;
+      }
+
+      if (fullConv.messages.length <= previousMessages.length) {
+        return false;
+      }
+
+      if (fullConv.messages.last.role == MessageRole.assistant) {
+        if (_ref.read(conversationProvider).activeId == conversationId) {
+          state = AsyncValue.data(fullConv.messages);
+        }
+        convNotifier.syncMessagesForId(conversationId, fullConv.messages);
+        debugPrint('CHAT: Recovered saved assistant response after stream drop.');
+        return true;
+      }
+
+      sawSavedUserMessage = true;
+      if (_ref.read(conversationProvider).activeId != conversationId) {
+        return true;
+      }
+    }
+
+    if (sawSavedUserMessage) {
+      final pendingMessages = [...previousMessages, userMsg];
+      if (_ref.read(conversationProvider).activeId == conversationId) {
+        state = AsyncValue.data(pendingMessages);
+      }
+      convNotifier.syncMessagesForId(conversationId, pendingMessages);
+      convNotifier.resumePollingFor(conversationId);
+      debugPrint('CHAT: Backend still generating after stream drop; handed off to polling.');
+      return true;
+    }
+
+    return false;
+  }
 
   void cancelActiveStream() {
     _repo.cancelActiveStream();
@@ -163,6 +239,18 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
         debugPrint('CHAT: Stream was cancelled by the user switching conversations.');
         return; // Suppress the error and do not rethrow
       }
+      if (activeId != null && !_isExplicitServerError(e)) {
+        final recovered = await _tryRecoverAfterStreamDrop(
+          conversationId: activeId,
+          previousMessages: currentMessages,
+          userMsg: userMsg,
+          convNotifier: convNotifier,
+        );
+        if (recovered) {
+          return;
+        }
+      }
+
       debugPrint('CHAT: Error sending message: $e');
       debugPrint('$stack');
       final currentActiveId = _ref.read(conversationProvider).activeId;

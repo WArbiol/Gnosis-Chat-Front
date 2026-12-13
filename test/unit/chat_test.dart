@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gnosis_chat/features/chat/data/conversation_cache.dart';
@@ -56,6 +57,12 @@ class FakeConversationCache implements ConversationCache {
 class FakeConversationRemoteSource implements ConversationRemoteSource {
   final List<ConversationEntity> conversations = [];
   bool shouldFailSendMessage = false;
+  Object? sendMessageError;
+  List<ConversationEntity>? overrideListConversations;
+  int getConversationCalls = 0;
+  int deleteConversationCalls = 0;
+  ConversationEntity Function(String id, int callNumber)? onGetConversation;
+  void Function(String conversationId, String query)? onSendMessageAttempt;
   Map<String, dynamic>? lastSendMessageUiFilters;
   void Function(
     void Function(String agent, String message)? onStatusUpdate,
@@ -68,7 +75,7 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #listConversations) {
-      return Future.value(conversations);
+      return Future.value(overrideListConversations ?? conversations);
     }
     if (invocation.memberName == #createConversation) {
       final title = invocation.positionalArguments[0] as String;
@@ -83,10 +90,15 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
     }
     if (invocation.memberName == #getConversation) {
       final id = invocation.positionalArguments[0] as String;
+      getConversationCalls++;
+      if (onGetConversation != null) {
+        return Future.value(onGetConversation!(id, getConversationCalls));
+      }
       return Future.value(conversations.firstWhere((c) => c.id == id));
     }
     if (invocation.memberName == #deleteConversation) {
       final id = invocation.positionalArguments[0] as String;
+      deleteConversationCalls++;
       conversations.removeWhere((c) => c.id == id);
       return Future<void>.value();
     }
@@ -109,8 +121,13 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
       throw Exception('Not found');
     }
     if (invocation.memberName == #sendMessage) {
+      final convId = invocation.positionalArguments[0] as String;
+      final query = invocation.positionalArguments[1] as String;
+      onSendMessageAttempt?.call(convId, query);
       if (shouldFailSendMessage) {
-        return Future<MessageEntity>.error(Exception('API quota or connection error'));
+        return Future<MessageEntity>.error(
+          sendMessageError ?? Exception('API quota or connection error'),
+        );
       }
       final uiFilters = invocation.namedArguments[#uiFilters] as Map<String, dynamic>?;
       lastSendMessageUiFilters = uiFilters;
@@ -602,6 +619,143 @@ void main() {
       // Check conversation in state
       final activeConv = container.read(conversationProvider).active!;
       expect(activeConv.messages.first.citations.first.snippet, equals('O mercúrio filosófico é a matéria prima.'));
+    });
+
+    test('ask recovers saved assistant response on Safari/network stream drop without deleting new conversation', () async {
+      mockRemote.shouldFailSendMessage = true;
+      mockRemote.sendMessageError = Exception('ClientException: Failed to execute fetch: TypeError: Load failed');
+      mockRemote.onSendMessageAttempt = (convId, query) {
+        final idx = mockRemote.conversations.indexWhere((c) => c.id == convId);
+        if (idx != -1) {
+          mockRemote.conversations[idx] = mockRemote.conversations[idx].copyWith(
+            messages: [
+              MessageEntity(
+                id: 'srv-u1',
+                content: query,
+                role: MessageRole.user,
+                timestamp: DateTime.now(),
+              ),
+              MessageEntity(
+                id: 'srv-a1',
+                content: 'Resposta já salva no servidor',
+                role: MessageRole.assistant,
+                timestamp: DateTime.now(),
+              ),
+            ],
+          );
+        }
+      };
+
+      await container.read(chatProvider.notifier).ask('O que é a Gnosis?');
+
+      expect(mockRemote.deleteConversationCalls, equals(0));
+      expect(container.read(conversationProvider).activeId, isNotNull);
+      final messages = container.read(chatProvider).value!;
+      expect(messages.length, equals(2));
+      expect(messages.last.content, equals('Resposta já salva no servidor'));
+      expect(container.read(loadingConversationIdProvider), isNull);
+    });
+
+    test('ask polls briefly and recovers when backend finishes saving right after stream drop', () async {
+      final fastContainer = ProviderContainer(
+        overrides: [
+          conversationRemoteSourceProvider.overrideWithValue(mockRemote),
+          conversationCacheProvider.overrideWithValue(mockCache),
+          chatProvider.overrideWith(
+            (ref) => ChatNotifier(
+              mockRemote,
+              ref,
+              recoveryPollInterval: const Duration(milliseconds: 10),
+              maxRecoveryAttempts: 3,
+            ),
+          ),
+        ],
+      );
+      addTearDown(fastContainer.dispose);
+
+      mockRemote.shouldFailSendMessage = true;
+      mockRemote.sendMessageError = Exception('Stream incomplete');
+      mockRemote.onGetConversation = (id, callNumber) {
+        final base = mockRemote.conversations.firstWhere((c) => c.id == id);
+        if (callNumber == 1) {
+          return base.copyWith(
+            messages: [
+              MessageEntity(
+                id: 'srv-u1',
+                content: 'Pergunta pendente',
+                role: MessageRole.user,
+                timestamp: DateTime.now(),
+              ),
+            ],
+          );
+        }
+        return base.copyWith(
+          messages: [
+            MessageEntity(
+              id: 'srv-u1',
+              content: 'Pergunta pendente',
+              role: MessageRole.user,
+              timestamp: DateTime.now(),
+            ),
+            MessageEntity(
+              id: 'srv-a2',
+              content: 'Resposta concluída em background',
+              role: MessageRole.assistant,
+              timestamp: DateTime.now(),
+            ),
+          ],
+        );
+      };
+
+      await fastContainer.read(chatProvider.notifier).ask('Pergunta pendente');
+
+      expect(mockRemote.deleteConversationCalls, equals(0));
+      expect(mockRemote.getConversationCalls, equals(2));
+      final messages = fastContainer.read(chatProvider).value!;
+      expect(messages.last.content, equals('Resposta concluída em background'));
+    });
+
+    test('ask skips recovery and deletes empty new conversation on explicit server error', () async {
+      mockRemote.shouldFailSendMessage = true;
+      mockRemote.sendMessageError = DioException(
+        requestOptions: RequestOptions(
+          path: 'chat/ask',
+          extra: const {'isServerError': true},
+        ),
+        message: 'PAYMENT_REQUIRED: limit reached',
+      );
+
+      await expectLater(
+        () => container.read(chatProvider.notifier).ask('Pergunta sem cota'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(mockRemote.getConversationCalls, equals(0));
+      expect(mockRemote.deleteConversationCalls, equals(1));
+      expect(container.read(chatProvider).value, isEmpty);
+    });
+
+    test('loadConversations preserves newly created active conversation missing from stale remote list', () async {
+      final convNotifier = container.read(conversationProvider.notifier);
+      await convNotifier.createConversation();
+      final createdId = container.read(conversationProvider).activeId!;
+
+      // Simulate stale GET /conversations response from cold start that does not yet include createdId
+      mockRemote.overrideListConversations = [
+        ConversationEntity(
+          id: 'old-conv',
+          title: 'Conversa antiga',
+          createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+          updatedAt: DateTime.now().subtract(const Duration(hours: 1)),
+        ),
+      ];
+
+      await convNotifier.loadConversations();
+
+      final ids = container.read(conversationProvider).conversations.map((c) => c.id).toList();
+      expect(ids, contains(createdId));
+      expect(ids, contains('old-conv'));
+      expect(container.read(conversationProvider).activeId, equals(createdId));
     });
   });
 }

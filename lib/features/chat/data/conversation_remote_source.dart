@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
@@ -86,7 +87,8 @@ class ConversationRemoteSource {
     }
     final token = session?.accessToken;
     
-    final request = http.Request('POST', url);
+    final request = http.Request('POST', url)
+      ..persistentConnection = false;
     request.headers['Accept'] = 'text/event-stream';
     request.headers['Content-Type'] = 'application/json';
     request.headers['Accept-Language'] =
@@ -119,7 +121,10 @@ class ConversationRemoteSource {
 
       if (response.statusCode != 200) {
         throw DioException(
-          requestOptions: RequestOptions(path: url.toString()),
+          requestOptions: RequestOptions(
+            path: url.toString(),
+            extra: const {'isServerError': true},
+          ),
           message: l10n.serverConnectStatusError(response.statusCode),
         );
       }
@@ -127,7 +132,18 @@ class ConversationRemoteSource {
     String buffer = '';
     Map<String, dynamic>? finalData;
 
-    final stringStream = response.stream.transform(utf8.decoder);
+    final stringStream = response.stream.transform(utf8.decoder).timeout(
+      const Duration(seconds: 25),
+      onTimeout: (sink) {
+        sink.addError(
+          DioException(
+            requestOptions: RequestOptions(path: 'chat/ask'),
+            message: l10n.serverTimeoutError,
+          ),
+        );
+        sink.close();
+      },
+    );
 
     await for (final chunk in stringStream) {
       buffer += chunk;
@@ -180,7 +196,10 @@ class ConversationRemoteSource {
             _ => errJson['message'] as String? ?? l10n.agentProcessingError,
           };
           throw DioException(
-            requestOptions: RequestOptions(path: 'chat/ask'),
+            requestOptions: RequestOptions(
+              path: 'chat/ask',
+              extra: const {'isServerError': true},
+            ),
             message: errMsg,
           );
         }

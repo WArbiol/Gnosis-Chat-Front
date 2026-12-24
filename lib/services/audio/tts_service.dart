@@ -361,7 +361,10 @@ class TtsNotifier extends StateNotifier<TtsState> {
   static String sanitizeTextForSpeech(String rawText, {String summaryPrefix = 'Resumo'}) {
     var text = rawText;
 
-    // 1. Remove all in-text bracket citations like [Ele é Ele... Divino Daimon, p. 266-267] or [1] or [Fonte: ...]
+    // 1. Remove double-bracket inline citation markers (e.g. [[cite:1]]) BEFORE single brackets
+    // so non-greedy \[.*?\] does not leave a stray trailing ']'.
+    text = text.replaceAll(RegExp(r'\[\[.*?\]\]'), '');
+    // Remove legacy in-text bracket citations like [Ele é Ele... Divino Daimon, p. 266-267] or [1] or [Fonte: ...]
     text = text.replaceAll(RegExp(r'\[.*?\]'), '');
 
     // 2. Announce localized summary label before the summary / recap blockquote

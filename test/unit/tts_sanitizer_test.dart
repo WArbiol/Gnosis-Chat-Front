@@ -14,6 +14,16 @@ void main() {
       expect(result, isNot(contains('[1]')));
     });
 
+    test('removes double-bracket inline citations without leaving stray closing brackets', () {
+      const raw =
+          'O Ego deve morrer [[cite:1]]. A Essência desperta [[cite:2]][[cite:3]], iluminando o caminho.';
+      final result = TtsNotifier.sanitizeTextForSpeech(raw);
+
+      expect(result, equals('O Ego deve morrer. A Essência desperta, iluminando o caminho.'));
+      expect(result, isNot(contains(']')));
+      expect(result, isNot(contains('cite')));
+    });
+
     test('adds Resumo prefix before recap blockquote', () {
       const raw =
           'A sabedoria gnóstica liberta a consciência.\n\n> Sintetizando a jornada de aprendizado, compreendemos o papel da Mãe Divina.';

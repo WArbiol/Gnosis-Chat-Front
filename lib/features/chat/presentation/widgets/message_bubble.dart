@@ -460,6 +460,8 @@ class _CitationBottomSheet extends ConsumerStatefulWidget {
 class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
   bool _isLoadingPdf = false;
   bool _isLoadingSnippet = false;
+  bool _isPdfUnavailable = false;
+  String? _pdfError;
   late String _snippet;
 
   @override
@@ -506,6 +508,7 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
   Future<void> _openPdf() async {
     setState(() {
       _isLoadingPdf = true;
+      _pdfError = null;
     });
     HapticFeedback.lightImpact();
 
@@ -536,37 +539,60 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
       }
     } on DioException catch (e) {
       if (mounted) {
+        final isNotFound = e.response?.statusCode == 404;
         setState(() {
           _isLoadingPdf = false;
+          _isPdfUnavailable = isNotFound;
+          _pdfError = isNotFound
+              ? context.l10n.pdfNotAvailable
+              : context.l10n.pdfLoadError;
         });
-
-        String errorMsg = context.l10n.pdfLoadError;
-        if (e.response?.statusCode == 404) {
-          errorMsg = context.l10n.pdfNotAvailable;
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMsg),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoadingPdf = false;
+          _pdfError = context.l10n.unexpectedError(e.toString());
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.unexpectedError(e.toString())),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
       }
     }
+  }
+
+  Widget _buildPdfErrorBanner(String message, {required bool isUnavailable}) {
+    final accentColor = isUnavailable ? AppColors.warning : AppColors.error;
+    final icon = isUnavailable
+        ? Icons.info_outline_rounded
+        : Icons.error_outline_rounded;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.35),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: accentColor, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.onSurface,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -673,43 +699,48 @@ class _CitationBottomSheetState extends ConsumerState<_CitationBottomSheet> {
                   ),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: _isLoadingPdf
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-                          child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.accent,
+          if (_pdfError != null) ...[
+            _buildPdfErrorBanner(_pdfError!, isUnavailable: _isPdfUnavailable),
+            if (!_isPdfUnavailable) const SizedBox(height: 12),
+          ],
+          if (!_isPdfUnavailable)
+            Row(
+              children: [
+                Expanded(
+                  child: _isLoadingPdf
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.accent,
+                              ),
+                            ),
+                          ),
+                        )
+                      : ElevatedButton.icon(
+                          onPressed: _openPdf,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accent,
+                            foregroundColor: AppColors.background,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.menu_book_rounded, size: 20),
+                          label: Text(
+                            context.l10n.openAtPage,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
                             ),
                           ),
                         ),
-                      )
-                    : ElevatedButton.icon(
-                        onPressed: _openPdf,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accent,
-                          foregroundColor: AppColors.background,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon: const Icon(Icons.menu_book_rounded, size: 20),
-                        label: Text(
-                          context.l10n.openAtPage,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
           if (_snippet.isNotEmpty) ...[
             const SizedBox(height: 12),
             SizedBox(

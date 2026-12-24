@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,9 +7,36 @@ import 'package:gnosis_chat/features/chat/domain/citation_utils.dart';
 import 'package:gnosis_chat/features/chat/domain/message_entity.dart';
 import 'package:gnosis_chat/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:gnosis_chat/l10n/generated/app_localizations.dart';
+import 'package:gnosis_chat/services/api/api_client.dart';
 
-Widget _wrapBubble(Widget child) {
+class _Fake404ApiClient implements ApiClient {
+  _Fake404ApiClient()
+      : dio = Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                handler.reject(
+                  DioException(
+                    requestOptions: options,
+                    response: Response(
+                      requestOptions: options,
+                      statusCode: 404,
+                      data: {'detail': 'PDF ainda não disponível para este livro.'},
+                    ),
+                    type: DioExceptionType.badResponse,
+                  ),
+                );
+              },
+            ),
+          );
+
+  @override
+  late final Dio dio;
+}
+
+Widget _wrapBubble(Widget child, {List<Override> overrides = const []}) {
   return ProviderScope(
+    overrides: overrides,
     child: MaterialApp(
       locale: const Locale('pt'),
       localizationsDelegates: const [
@@ -222,6 +250,42 @@ void main() {
 
       expect(find.textContaining('[[cite'), findsNothing);
       expect(find.textContaining('99'), findsNothing);
+    });
+
+    testWidgets('shows inline pdfNotAvailable notice inside citation sheet on 404', (tester) async {
+      final msg = MessageEntity(
+        id: 'msg-pdf-404',
+        content: 'Trecho citado [[cite:1]].',
+        role: MessageRole.assistant,
+        timestamp: DateTime(2026),
+        citations: const [
+          CitationEntity(
+            id: 'c404',
+            pdfName: 'Livro Sem PDF',
+            page: 7,
+            snippet: 'Trecho de teste.',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _wrapBubble(
+          MessageBubble(message: msg),
+          overrides: [apiClientProvider.overrideWithValue(_Fake404ApiClient())],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(' · p.7'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Abrir na Página'), findsOneWidget);
+
+      await tester.tap(find.text('Abrir na Página'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PDF ainda não disponível para este livro.'), findsOneWidget);
+      expect(find.text('Abrir na Página'), findsNothing);
     });
   });
 }

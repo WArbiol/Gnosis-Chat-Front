@@ -69,6 +69,7 @@ class ConversationRemoteSource {
     String query, {
     Map<String, dynamic>? uiFilters,
     void Function(String agent, String message)? onStatusUpdate,
+    void Function(List<CitationEntity> sources)? onSources,
     void Function(String token)? onToken,
   }) async {
     final baseUrl = _dio.options.baseUrl;
@@ -93,6 +94,7 @@ class ConversationRemoteSource {
     request.headers['Content-Type'] = 'application/json';
     request.headers['Accept-Language'] =
         resolveCurrentEffectiveLocale().languageCode;
+    request.headers['X-Citation-Format'] = 'inline-v1';
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
@@ -175,6 +177,17 @@ class ConversationRemoteSource {
           } catch (e) {
             debugPrint('SSE STATUS ERROR: $e');
           }
+        } else if (eventType == 'sources' && dataContent != null) {
+          try {
+            final sourcesJson = jsonDecode(dataContent) as Map<String, dynamic>;
+            final rawSources = sourcesJson['citations'] as List? ?? [];
+            final parsedSources = _parseCitations(rawSources);
+            if (parsedSources.isNotEmpty) {
+              onSources?.call(parsedSources);
+            }
+          } catch (e) {
+            debugPrint('SSE SOURCES ERROR: $e');
+          }
         } else if (eventType == 'token' && dataContent != null) {
           try {
             final tokenJson = jsonDecode(dataContent) as Map<String, dynamic>;
@@ -225,15 +238,7 @@ class ConversationRemoteSource {
     }
     
     final citationsList = finalData['citations'] as List? ?? [];
-    final citations = citationsList.map((e) {
-      final map = e as Map<String, dynamic>;
-      return CitationEntity(
-        id: map['id']?.toString() ?? '',
-        pdfName: map['pdf_name'] ?? map['book_name'] ?? 'N/A',
-        page: map['page'] ?? 0,
-        snippet: map['snippet'] ?? '',
-      );
-    }).toList();
+    final citations = _parseCitations(citationsList);
 
     final rawFollowups = finalData['suggested_followups'] as List? ?? [];
     final suggestedFollowups = rawFollowups.map((e) => e.toString()).toList();
@@ -253,6 +258,18 @@ class ConversationRemoteSource {
       }
       client.close();
     }
+  }
+
+  List<CitationEntity> _parseCitations(List rawList) {
+    return rawList.map((e) {
+      final map = e as Map<String, dynamic>;
+      return CitationEntity(
+        id: map['id']?.toString() ?? '',
+        pdfName: map['pdf_name'] ?? map['book_name'] ?? 'N/A',
+        page: (map['page'] as num?)?.toInt() ?? 0,
+        snippet: map['snippet'] as String? ?? '',
+      );
+    }).toList();
   }
 
   Future<List<Map<String, dynamic>>> getPdfCatalog() async {

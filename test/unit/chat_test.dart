@@ -68,6 +68,11 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
     void Function(String agent, String message)? onStatusUpdate,
     void Function(String token)? onToken,
   )? onSendMessageHooks;
+  void Function(
+    void Function(String agent, String message)? onStatusUpdate,
+    void Function(List<CitationEntity> sources)? onSources,
+    void Function(String token)? onToken,
+  )? onSendMessageWithSourcesHooks;
 
   @override
   void cancelActiveStream() {}
@@ -133,9 +138,12 @@ class FakeConversationRemoteSource implements ConversationRemoteSource {
       lastSendMessageUiFilters = uiFilters;
       final onStatusUpdate =
           invocation.namedArguments[#onStatusUpdate] as void Function(String, String)?;
+      final onSources =
+          invocation.namedArguments[#onSources] as void Function(List<CitationEntity>)?;
       final onToken =
           invocation.namedArguments[#onToken] as void Function(String)?;
       onSendMessageHooks?.call(onStatusUpdate, onToken);
+      onSendMessageWithSourcesHooks?.call(onStatusUpdate, onSources, onToken);
 
       return Future.value(MessageEntity(
         id: 'msg-ai-123',
@@ -321,6 +329,45 @@ void main() {
       expect(observedStates[0], equals(['O que é o Íntimo?', 'Texto parcial abortado...']));
       expect(observedStates[1], equals(['O que é o Íntimo?']));
       expect(observedStates[2], equals(['O que é o Íntimo?', 'Resposta limpa do fallback']));
+    });
+
+    test('ask attaches streaming sources to live tokens and preserves them across writer reset', () async {
+      final initialConv = ConversationEntity(
+        id: 'conv-sources',
+        title: 'Nova conversa',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      mockRemote.conversations.add(initialConv);
+      await container.read(conversationProvider.notifier).selectConversation('conv-sources');
+
+      final observedCitationCounts = <int>[];
+      mockRemote.onSendMessageWithSourcesHooks = (onStatusUpdate, onSources, onToken) {
+        onStatusUpdate?.call('writer', 'Redigindo...');
+        onSources?.call(const [
+          CitationEntity(
+            id: '',
+            pdfName: 'O Matrimônio Perfeito',
+            page: 42,
+            snippet: 'Trecho em streaming.',
+          ),
+        ]);
+        onToken?.call('Texto [[cite:1]]');
+        observedCitationCounts.add(
+          container.read(chatProvider).value!.last.citations.length,
+        );
+
+        // Mid-stream fallback reset clears content but MUST preserve streaming citations
+        onStatusUpdate?.call('writer', 'Redigindo...');
+        onToken?.call('Fallback [[cite:1]]');
+        observedCitationCounts.add(
+          container.read(chatProvider).value!.last.citations.length,
+        );
+      };
+
+      await container.read(chatProvider.notifier).ask('O que é o Íntimo?');
+
+      expect(observedCitationCounts, equals([1, 1]));
     });
 
     test('ConversationNotifier syncMessages updates active conversation preview and triggers self-healing title updater', () async {

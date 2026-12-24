@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gnosis_chat/core/constants/app_colors.dart';
 import 'package:gnosis_chat/core/l10n/l10n_extensions.dart';
+import 'package:gnosis_chat/features/chat/domain/citation_utils.dart';
 import 'package:gnosis_chat/features/chat/domain/message_entity.dart';
 import 'package:gnosis_chat/l10n/generated/app_localizations.dart';
 import 'package:gnosis_chat/features/chat/presentation/chat_provider.dart';
@@ -90,9 +91,13 @@ class MessageBubble extends StatelessWidget {
   }
 
   String _sanitizeMarkdown(String text) {
-    var cleaned = text;
+    var cleaned = stripIncompleteStreamingCitation(text);
     // 1. Remove artificial line breaks before punctuation/commas
     cleaned = cleaned.replaceAll(RegExp(r'\s*\n\s*([,\.\;\:\)])'), r'$1');
+    // 1b. Ensure a space between closing LaTeX $ and [[cite:N]] so LatexInlineSyntax still parses
+    cleaned = cleaned.replaceAll(RegExp(r'(?<=\$)(?=\[\[cite:)'), ' ');
+    // 1c. Keep sentence/clause punctuation before inline citation pills (no floating "." after pill)
+    cleaned = normalizeInlineCitationPunctuation(cleaned);
 
     // 2. Clean dollar signs around simple math expressions like ($1 + 4 + 4 = 9$) -> (1 + 4 + 4 = 9)
     cleaned = cleaned.replaceAllMapped(
@@ -114,7 +119,11 @@ class MessageBubble extends StatelessWidget {
 
   static final md.ExtensionSet _markdownExtensionSet = md.ExtensionSet(
     [LatexBlockSyntax(), ...md.ExtensionSet.gitHubFlavored.blockSyntaxes],
-    [LatexInlineSyntax(), ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes],
+    [
+      _CitationInlineSyntax(),
+      LatexInlineSyntax(),
+      ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+    ],
   );
 
   static final Map<Color, MarkdownStyleSheet> _cachedStyleSheets = {};
@@ -206,13 +215,20 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, Color textColor) {
+    final hasInlinePills = hasResolvedInlineCitations(
+      message.content,
+      message.citations,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MarkdownBody(
+          key: ValueKey('md-${message.id}-${citationsSignature(message.citations)}'),
           data: _sanitizeMarkdown(message.content),
           selectable: false,
           builders: {
+            'cite': _CitationElementBuilder(citations: message.citations),
             'latex': LatexElementBuilder(
               textStyle: TextStyle(color: textColor, fontSize: 16.5),
             ),
@@ -220,7 +236,8 @@ class MessageBubble extends StatelessWidget {
           extensionSet: _markdownExtensionSet,
           styleSheet: _getStyleSheet(context, textColor),
         ),
-        if (message.citations.isNotEmpty) ...[
+        // Legacy fallback: show bottom citation chips only when message has no resolved inline pills
+        if (message.citations.isNotEmpty && !hasInlinePills) ...[
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -252,6 +269,139 @@ class MessageBubble extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+class _CitationInlineSyntax extends md.InlineSyntax {
+  _CitationInlineSyntax() : super(r'\[\[cite:(\d+)\]\]');
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    final indexStr = match.group(1);
+    if (indexStr == null) return false;
+    final el = md.Element.empty('cite');
+    el.attributes['index'] = indexStr;
+    parser.addNode(el);
+    return true;
+  }
+}
+
+class _CitationElementBuilder extends MarkdownElementBuilder {
+  _CitationElementBuilder({required this.citations});
+
+  final List<CitationEntity> citations;
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final index = int.tryParse(element.attributes['index'] ?? '');
+    final citation = index != null ? resolveCitation(index, citations) : null;
+    if (citation == null) {
+      return const Text.rich(TextSpan(text: ''));
+    }
+
+    // Must return Text.rich(WidgetSpan(...)) directly so flutter_markdown's
+    // _mergeInlineChildren keeps the pill inline within the surrounding paragraph.
+    return Text.rich(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: _InlineCitationPill(citation: citation),
+      ),
+    );
+  }
+}
+
+class _InlineCitationPill extends StatelessWidget {
+  const _InlineCitationPill({required this.citation});
+
+  final CitationEntity citation;
+
+  void _showCitationSheet(BuildContext context) {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => _CitationBottomSheet(citation: citation),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shortTitle = formatInlinePillTitle(citation.pdfName, maxChars: 20);
+    final tooltipText = '${citation.pdfName} · p.${citation.page}';
+
+    return SelectionContainer.disabled(
+      child: Semantics(
+        button: true,
+        label: tooltipText,
+        child: Tooltip(
+          message: tooltipText,
+          waitDuration: const Duration(milliseconds: 400),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _showCitationSheet(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 2),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.white.withValues(alpha: 0.11),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.20),
+                      width: 0.75,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.menu_book_rounded,
+                        size: 11.5,
+                        color: AppColors.onSurface.withValues(alpha: 0.72),
+                      ),
+                      const SizedBox(width: 4),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 132),
+                        child: Text(
+                          shortTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.onSurface.withValues(alpha: 0.92),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.2,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        ' · p.${citation.page}',
+                        style: TextStyle(
+                          color: AppColors.onSurface.withValues(alpha: 0.68),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -707,7 +857,7 @@ class _MessageActionBar extends StatelessWidget {
       children: [
         _TtsButton(messageId: message.id, content: message.content),
         const SizedBox(width: 8),
-        _CopyButton(content: message.content),
+        _CopyButton(content: message.content, citations: message.citations),
         const SizedBox(width: 8),
         _SharePdfButton(message: message),
       ],
@@ -716,9 +866,13 @@ class _MessageActionBar extends StatelessWidget {
 }
 
 class _CopyButton extends StatefulWidget {
-  const _CopyButton({required this.content});
+  const _CopyButton({
+    required this.content,
+    this.citations = const [],
+  });
 
   final String content;
+  final List<CitationEntity> citations;
 
   @override
   State<_CopyButton> createState() => _CopyButtonState();
@@ -728,7 +882,11 @@ class _CopyButtonState extends State<_CopyButton> {
   bool _copied = false;
 
   void _copy() {
-    Clipboard.setData(ClipboardData(text: _cleanMarkdown(widget.content)));
+    final resolvedContent = formatInlineCitationsAsText(
+      widget.content,
+      widget.citations,
+    );
+    Clipboard.setData(ClipboardData(text: _cleanMarkdown(resolvedContent)));
     HapticFeedback.lightImpact();
     setState(() {
       _copied = true;
@@ -1142,7 +1300,8 @@ Future<Uint8List> _generatePdf(
   const accentColor = PdfColor.fromInt(0xFFCB9E28); // Gold
   const quoteBarColor = PdfColor.fromInt(0xFFE8B730);
 
-  final sanitizedMarkdown = _sanitizeTextForPdf(markdown);
+  final resolvedMarkdown = formatInlineCitationsAsText(markdown, citations);
+  final sanitizedMarkdown = _sanitizeTextForPdf(resolvedMarkdown);
   final lines = sanitizedMarkdown.split('\n');
   final widgets = <pw.Widget>[];
 

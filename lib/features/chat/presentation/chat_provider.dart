@@ -193,6 +193,7 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
       final uiFilters = activeFilters.isEmpty ? null : activeFilters.toJson();
       
       String streamingContent = '';
+      List<CitationEntity> streamingCitations = const [];
       final streamingMsgId = _uuid.v4();
 
       final aiMessage = await _repo.sendMessage(
@@ -203,7 +204,7 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
           _ref.read(agentStatusProvider.notifier).state = agent;
           if (agent == 'writer') {
             final hadStreamingContent = streamingContent.isNotEmpty;
-            streamingContent = ''; // clear buffer if rewrites or mid-stream fallback happen
+            streamingContent = ''; // clear buffer if rewrites or mid-stream fallback happen (preserve streamingCitations)
             if (hadStreamingContent) {
               final currentActiveId = _ref.read(conversationProvider).activeId;
               if (currentActiveId == activeId) {
@@ -211,6 +212,9 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
               }
             }
           }
+        },
+        onSources: (sources) {
+          streamingCitations = sources;
         },
         onToken: (tokenText) {
           streamingContent += tokenText;
@@ -221,6 +225,7 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
               content: streamingContent,
               role: MessageRole.assistant,
               timestamp: DateTime.now(),
+              citations: streamingCitations,
             );
             state = AsyncValue.data([...currentMessages, userMsg, streamingMsg]);
           }
@@ -309,7 +314,9 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<MessageEntity>>> {
       }
       for (var j = 0; j < a[i].citations.length; j++) {
         if (a[i].citations[j].snippet != b[i].citations[j].snippet ||
-            a[i].citations[j].id != b[i].citations[j].id) {
+            a[i].citations[j].id != b[i].citations[j].id ||
+            a[i].citations[j].pdfName != b[i].citations[j].pdfName ||
+            a[i].citations[j].page != b[i].citations[j].page) {
           return false;
         }
       }
